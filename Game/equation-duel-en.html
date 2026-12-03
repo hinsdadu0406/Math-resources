@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Equation Duel</title>
+<style>
+:root{
+  --bg1:#0b1020;--bg2:#221a4d;
+  --blue:#3b82f6;--blue-d:#1d4ed8;--blue-l:#7dd3fc;
+  --red:#ef4444;--red-d:#b91c1c;--red-l:#fca5a5;
+  --gold:#fbbf24;--ink:#e2e8f0;--muted:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+  background:radial-gradient(circle at 50% -10%,#2a2160 0%,#0b1020 62%);
+  color:var(--ink);display:flex;align-items:center;justify-content:center;
+  min-height:100vh;min-height:100dvh;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+#app{position:relative;width:min(96vw,1300px);height:96vh;height:96dvh;max-height:96dvh;display:flex;flex-direction:column;gap:9px;padding:12px 18px}
+
+/* ---- top bar ---- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:none}
+.logo{font-size:clamp(15px,2.2vw,21px);font-weight:900;letter-spacing:1px;white-space:nowrap}
+.logo small{font-size:11px;color:var(--muted);font-weight:600;margin-left:8px;letter-spacing:.3px}
+.top-right{display:flex;align-items:center;gap:10px}
+.progress{display:flex;align-items:center;gap:6px}
+.round-label{font-size:12px;color:var(--muted);font-weight:800;white-space:nowrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:220px}
+.dot{width:9px;height:9px;border-radius:50%;background:#334155;transition:.3s}
+.dot.done{background:var(--gold)}
+.dot.cur{background:#fff;box-shadow:0 0 10px #fff;transform:scale(1.3)}
+.sound-btn{font-family:inherit;font-size:11px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.sound-btn:hover{background:rgba(255,255,255,.16)}
+.sound-btn:active{transform:scale(.95)}
+
+/* ---- arena ---- */
+.arena{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0));border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:10px 18px}
+.arena.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-4px,-2px)}}
+
+.side{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.hpwrap{width:100%;max-width:250px}
+.hplabel{display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-bottom:4px;letter-spacing:.5px}
+.side.left .hplabel{color:var(--blue-l)}
+.side.right .hplabel{color:var(--red-l)}
+.hpbar{height:14px;border-radius:8px;background:#1e293b;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.hpfill{height:100%;width:100%;border-radius:8px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.side.left .hpfill{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
+.side.right .hpfill{background:linear-gradient(90deg,#f87171,#b91c1c)}
+.hpfill.hp-warn{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+
+.fighter-anim{will-change:transform;animation:float 2.6s ease-in-out infinite}
+.side.left .fighter-anim{--push:26px}
+.side.right .fighter-anim{--push:-26px}
+.side.right .fighter{transform:scaleX(-1)}
+.fighter{width:clamp(74px,10.5vw,150px);height:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.fighter-anim.is-attacking{animation:atkR .6s cubic-bezier(.3,0,.2,1)}
+.side.right .fighter-anim.is-attacking{animation:atkL .6s cubic-bezier(.3,0,.2,1)}
+.fighter-anim.is-hurt{animation:hurt .5s ease-out}
+@keyframes atkR{0%{transform:translateX(0)}35%{transform:translateX(70px) rotate(-9deg)}100%{transform:translateX(0)}}
+@keyframes atkL{0%{transform:translateX(0)}35%{transform:translateX(-70px) rotate(9deg)}100%{transform:translateX(0)}}
+@keyframes hurt{0%,100%{transform:translateX(0)}22%{transform:translateX(var(--push)) rotate(7deg);filter:brightness(1.5)}60%{transform:translateX(calc(var(--push) * .35))}}
+.fighter-name{font-size:11px;font-weight:900;letter-spacing:.5px;padding:3px 11px;border-radius:20px}
+.side.left .fighter-name{background:rgba(59,130,246,.18);color:var(--blue-l)}
+.side.right .fighter-name{background:rgba(239,68,68,.18);color:var(--red-l)}
+
+.question-card{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:14px;text-align:center;min-width:0}
+.q-badge{font-size:11px;font-weight:900;color:var(--gold);letter-spacing:1.5px;margin-bottom:10px}
+.q-text{font-family:Consolas,"Courier New",monospace;font-size:clamp(26px,4vw,56px);font-weight:700;color:#fff;letter-spacing:1px;text-shadow:0 4px 18px rgba(0,0,0,.55);word-break:break-word}
+.q-hint{font-size:12px;color:var(--muted);margin-top:10px}
+.timer{height:8px;border-radius:5px;background:#1e293b;overflow:hidden;margin-top:12px;width:86%}
+.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,var(--gold));transition:width .2s linear}
+.timer-fill.low{background:linear-gradient(90deg,var(--gold),var(--red))}
+
+.projectile{position:absolute;top:44%;width:18px;height:18px;border-radius:50%;z-index:15;pointer-events:none;box-shadow:0 0 18px 6px currentColor}
+.projectile.left{background:var(--blue-l);color:var(--blue);left:24%;animation:flyR .55s ease-in forwards}
+.projectile.right{background:var(--red-l);color:var(--red);right:24%;animation:flyL .55s ease-in forwards}
+@keyframes flyR{0%{left:24%;opacity:1;transform:scale(.6)}100%{left:73%;opacity:0;transform:scale(2.4)}}
+@keyframes flyL{0%{right:24%;opacity:1;transform:scale(.6)}100%{right:73%;opacity:0;transform:scale(2.4)}}
+.dmg{position:absolute;top:30%;font-size:clamp(26px,4vw,36px);font-weight:900;z-index:16;pointer-events:none;animation:floatUp 1s ease-out forwards;text-shadow:0 2px 12px #000}
+.dmg.left{left:26%;color:var(--red-l)}
+.dmg.right{right:26%;color:var(--blue-l)}
+@keyframes floatUp{0%{opacity:0;transform:translateY(10px) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1.25)}100%{opacity:0;transform:translateY(-52px) scale(1)}}
+
+/* ---- answer area ---- */
+.answer-area{display:grid;grid-template-columns:1fr auto 1fr;gap:13px;align-items:stretch;flex:none}
+.panel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:9px 11px}
+.panel.left{border-top:3px solid var(--blue)}
+.panel.right{border-top:3px solid var(--red)}
+.panel-title{font-size:11px;font-weight:900;letter-spacing:.5px;margin-bottom:7px}
+.panel.left .panel-title{color:var(--blue-l)}
+.panel.right .panel-title{color:var(--red-l)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.opt{
+  font-family:inherit;font-weight:800;font-size:clamp(15px,1.6vw,19px);color:#fff;text-align:left;
+  min-height:48px;padding:8px 9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;touch-action:manipulation;
+  transition:transform .12s,background .15s;
+}
+.opt:hover{background:rgba(255,255,255,.15);transform:translateY(-2px)}
+.opt:active{transform:translateY(0) scale(.97)}
+.opt .key{font-size:10px;font-weight:900;opacity:.75;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:1px 5px;flex:none}
+.panel.left .opt.correct{background:var(--blue-d);border-color:#60a5fa}
+.panel.right .opt.correct{background:var(--red-d);border-color:#f87171}
+.opt.wrong{background:#7f1d1d;opacity:.5}
+.opts.locked .opt{pointer-events:none;opacity:.3}
+
+.mid-status{min-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+.score-cap{font-size:10px;color:var(--muted);letter-spacing:1px;font-weight:700}
+.score{font-family:Consolas,"Courier New",monospace;font-size:clamp(20px,2.4vw,27px);font-weight:900;white-space:nowrap}
+.score .l{color:var(--blue-l)}.score .r{color:var(--red-l)}.score .sep{color:var(--muted);font-size:17px;margin:0 3px}
+.status-msg{font-size:11px;color:var(--muted);min-height:30px;line-height:1.4;max-width:150px}
+
+/* ---- overlay / victory ---- */
+.overlay{position:absolute;inset:0;background:rgba(5,8,22,.93);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay.hidden{display:none}
+.card{position:relative;z-index:2;text-align:center;max-width:620px;width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:clamp(16px,3vw,28px);backdrop-filter:blur(4px)}
+.card h1{font-size:clamp(28px,4.5vw,52px);font-weight:900;letter-spacing:2px;line-height:1.2}
+.card .sub{color:var(--muted);margin:8px 0 16px;font-size:13px}
+.rules{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 16px;font-size:13px;line-height:1.85;color:#cbd5e1;margin-bottom:18px}
+.rules b{color:var(--gold)}
+.start-btn{font-family:inherit;font-size:16px;font-weight:900;color:#fff;border:0;border-radius:12px;padding:12px 30px;cursor:pointer;background:linear-gradient(90deg,#2563eb,#dc2626);box-shadow:0 8px 22px rgba(0,0,0,.4);transition:transform .15s;touch-action:manipulation}
+.start-btn:hover{transform:translateY(-2px)}
+.start-btn:active{transform:scale(.96)}
+
+.win-stage{position:relative;display:flex;justify-content:center;align-items:center;height:clamp(80px,14vh,130px);margin-bottom:4px}
+.win-glow{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,currentColor 0%,transparent 68%);opacity:.28;animation:glowPulse 1.7s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{transform:scale(.85);opacity:.2}50%{transform:scale(1.1);opacity:.38}}
+.win-figure{position:relative;height:100%;animation:winPop .8s cubic-bezier(.2,1.5,.4,1) both}
+.win-figure .fighter{height:100%!important;width:auto!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.win-figure.flip .fighter{transform:scaleX(-1)}
+@keyframes winPop{0%{transform:scale(.2) rotate(-18deg) translateY(30px);opacity:0}60%{transform:scale(1.12) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.win-title{animation:titlePop .6s cubic-bezier(.2,1.6,.35,1) both}
+@keyframes titlePop{0%{transform:scale(.35) translateY(-22px);opacity:0}62%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.win-stats{display:flex;justify-content:center;gap:10px;margin:12px 0 16px;flex-wrap:wrap}
+.win-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 13px;font-size:12px;font-weight:700}
+.win-stat b{font-family:Consolas,"Courier New",monospace;font-size:17px;color:var(--gold)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.confetti i{position:absolute;top:-24px;display:block;opacity:0;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(760deg)}}
+
+/* ===== tablet (iPad) ===== */
+@media(max-width:1000px){
+  #app{padding:10px 12px;gap:8px}
+  .arena{padding:8px 12px;gap:9px}
+  .fighter{width:clamp(64px,11vw,110px)}
+  .q-text{font-size:clamp(22px,5vw,42px)}
+  .opt{font-size:clamp(14px,2.6vw,17px);min-height:46px}
+  .dots{max-width:150px}
+}
+
+/* ===== phone portrait ===== */
+@media(max-width:680px){
+  body{overflow-y:auto;align-items:flex-start;-webkit-overflow-scrolling:touch}
+  #app{width:100%;height:auto;min-height:100dvh;max-height:none;padding:8px;gap:7px}
+  .topbar{gap:6px}
+  .logo{font-size:15px}
+  .logo small{display:none}
+  .top-right{gap:6px}
+  .dots{display:none}
+  .round-label{font-size:11px}
+  .arena{
+    grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:6px;padding:8px;
+  }
+  .question-card{grid-column:1/-1;grid-row:1;padding:10px}
+  .q-badge{font-size:10px;margin-bottom:6px}
+  .q-text{font-size:clamp(24px,7vw,38px)}
+  .q-hint{font-size:11px;margin-top:6px}
+  .timer{margin-top:8px}
+  .side{grid-row:2;gap:4px}
+  .side.left{grid-column:1}
+  .side.right{grid-column:2}
+  .hpwrap{max-width:none;width:92%}
+  .hplabel{font-size:10px}
+  .hpbar{height:12px}
+  .fighter{width:clamp(54px,15vw,84px)}
+  .fighter-name{font-size:10px;padding:2px 8px}
+  .answer-area{grid-template-columns:1fr 1fr;gap:7px}
+  .panel.left{grid-column:1;grid-row:1}
+  .panel.right{grid-column:2;grid-row:1}
+  .mid-status{grid-column:1/-1;grid-row:2;flex-direction:row;gap:14px;justify-content:center;padding:6px 0}
+  .status-msg{min-height:0;text-align:left;max-width:none;font-size:11px}
+  .panel{padding:7px}
+  .panel-title{font-size:10px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .opts{gap:5px}
+  .opt{min-height:46px;font-size:clamp(13px,3.4vw,16px);padding:5px 4px;gap:4px;justify-content:center}
+  .opt .key{font-size:9px;padding:1px 3px}
+  .card{padding:18px 14px}
+  .card h1{font-size:clamp(26px,8vw,38px)}
+  .rules{font-size:12px;padding:11px 12px;line-height:1.8}
+  .start-btn{font-size:15px;padding:11px 24px}
+  .win-stat{font-size:11px;padding:5px 9px}
+  .win-stat b{font-size:14px}
+}
+
+/* ===== phone landscape (short screen) ===== */
+@media(max-height:520px) and (orientation:landscape){
+  #app{height:98dvh;max-height:98dvh;padding:6px 10px;gap:5px}
+  .fighter{width:clamp(44px,8vh,72px)}
+  .q-text{font-size:clamp(19px,5vh,32px)}
+  .q-hint,.q-badge{margin-top:2px;margin-bottom:2px}
+  .timer{margin-top:5px}
+  .opt{min-height:38px;padding:4px 6px;font-size:14px}
+  .panel{padding:5px 8px}
+  .panel-title{margin-bottom:4px}
+  .arena{padding:5px 10px}
+  .hplabel{font-size:10px}
+  .hpbar{height:11px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div class="logo">Equation Duel <small>Quick-fire equation battle · Grade 7</small></div>
+    <div class="top-right">
+      <div class="progress"><span class="round-label" id="roundLabel">Q 1 / 30</span><span class="dots" id="dots"></span></div>
+      <button class="sound-btn" id="soundBtn" onclick="toggleSound()">SFX: On</button>
+    </div>
+  </div>
+
+  <div class="arena" id="arena">
+
+    <div class="side left">
+      <div class="hpwrap">
+        <div class="hplabel"><span>BLUE KNIGHT</span><span>HP <b id="lNum">100</b></span></div>
+        <div class="hpbar"><div class="hpfill" id="lFill"></div></div>
+      </div>
+      <div class="fighter-anim left" id="lAnim">
+        <svg class="fighter" viewBox="0 0 140 180" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="70" cy="168" rx="42" ry="7" fill="rgba(0,0,0,.35)"/>
+          <rect x="51" y="118" width="17" height="38" rx="6" fill="#1e40af" stroke="#0f172a" stroke-width="2"/>
+          <rect x="76" y="118" width="17" height="38" rx="6" fill="#1e40af" stroke="#0f172a" stroke-width="2"/>
+          <rect x="45" y="150" width="27" height="12" rx="5" fill="#0f172a"/>
+          <rect x="72" y="150" width="27" height="12" rx="5" fill="#0f172a"/>
+          <path d="M42 68 L98 68 L90 122 L50 122 Z" fill="#3b82f6" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M50 76 L90 76 L86 95 L54 95 Z" fill="#60a5fa" opacity=".55"/>
+          <circle cx="70" cy="96" r="11" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+          <path d="M70 89 l2.2 4.6 5 .6 -3.7 3.4 1 4.9 -4.5 -2.6 -4.5 2.6 1 -4.9 -3.7 -3.4 5 -.6 Z" fill="#fff"/>
+          <rect x="18" y="80" width="10" height="34" rx="4" fill="#1e3a8a"/>
+          <path d="M11 73 L45 73 L45 107 Q28 122 11 107 Z" fill="#2563eb" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M18 80 L38 80 L38 101 Q28 109 18 101 Z" fill="#60a5fa" opacity=".55"/>
+          <rect x="104" y="86" width="9" height="26" rx="3" fill="#78350f"/>
+          <rect x="96" y="90" width="25" height="6" rx="2" fill="#fbbf24"/>
+          <path d="M104 86 L113 86 L111 33 L108.5 24 L106 33 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="46" y="22" width="48" height="46" rx="14" fill="#60a5fa" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="52" y="35" width="36" height="17" rx="8" fill="#0f172a"/>
+          <circle cx="62" cy="43.5" r="4" fill="#7dd3fc"/>
+          <circle cx="78" cy="43.5" r="4" fill="#7dd3fc"/>
+          <line x1="70" y1="22" x2="70" y2="10" stroke="#0f172a" stroke-width="3"/>
+          <circle cx="70" cy="8" r="5" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="42" cy="72" r="10" fill="#2563eb" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="98" cy="72" r="10" fill="#2563eb" stroke="#0f172a" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="fighter-name">LEFT · BLUE</div>
+    </div>
+
+    <div class="question-card">
+      <div class="q-badge" id="qBadge">LV.1</div>
+      <div class="q-text" id="qText">x + 5 = 12</div>
+      <div class="q-hint" id="qHint">Pick the correct answer to strike!</div>
+      <div class="timer"><div class="timer-fill" id="timerFill"></div></div>
+    </div>
+
+    <div class="side right">
+      <div class="hpwrap">
+        <div class="hplabel"><span>RED KNIGHT</span><span>HP <b id="rNum">100</b></span></div>
+        <div class="hpbar"><div class="hpfill" id="rFill"></div></div>
+      </div>
+      <div class="fighter-anim right" id="rAnim">
+        <svg class="fighter" viewBox="0 0 140 180" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="70" cy="168" rx="42" ry="7" fill="rgba(0,0,0,.35)"/>
+          <rect x="51" y="118" width="17" height="38" rx="6" fill="#b91c1c" stroke="#0f172a" stroke-width="2"/>
+          <rect x="76" y="118" width="17" height="38" rx="6" fill="#b91c1c" stroke="#0f172a" stroke-width="2"/>
+          <rect x="45" y="150" width="27" height="12" rx="5" fill="#0f172a"/>
+          <rect x="72" y="150" width="27" height="12" rx="5" fill="#0f172a"/>
+          <path d="M42 68 L98 68 L90 122 L50 122 Z" fill="#ef4444" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M50 76 L90 76 L86 95 L54 95 Z" fill="#f87171" opacity=".55"/>
+          <circle cx="70" cy="96" r="11" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+          <path d="M70 89 l2.2 4.6 5 .6 -3.7 3.4 1 4.9 -4.5 -2.6 -4.5 2.6 1 -4.9 -3.7 -3.4 5 -.6 Z" fill="#fff"/>
+          <rect x="18" y="80" width="10" height="34" rx="4" fill="#7f1d1d"/>
+          <path d="M11 73 L45 73 L45 107 Q28 122 11 107 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M18 80 L38 80 L38 101 Q28 109 18 101 Z" fill="#f87171" opacity=".55"/>
+          <rect x="104" y="86" width="9" height="26" rx="3" fill="#78350f"/>
+          <rect x="96" y="90" width="25" height="6" rx="2" fill="#fbbf24"/>
+          <path d="M104 86 L113 86 L111 33 L108.5 24 L106 33 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="46" y="22" width="48" height="46" rx="14" fill="#f87171" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="52" y="35" width="36" height="17" rx="8" fill="#0f172a"/>
+          <circle cx="62" cy="43.5" r="4" fill="#fca5a5"/>
+          <circle cx="78" cy="43.5" r="4" fill="#fca5a5"/>
+          <line x1="70" y1="22" x2="70" y2="10" stroke="#0f172a" stroke-width="3"/>
+          <circle cx="70" cy="8" r="5" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="42" cy="72" r="10" fill="#dc2626" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="98" cy="72" r="10" fill="#dc2626" stroke="#0f172a" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="fighter-name">RIGHT · RED</div>
+    </div>
+
+  </div>
+
+  <div class="answer-area">
+    <div class="panel left" id="lPanel">
+      <div class="panel-title">LEFT ANSWERS (keys A S D F)</div>
+      <div class="opts" id="leftOpts"></div>
+    </div>
+    <div class="mid-status">
+      <div class="score-cap">CORRECT</div>
+      <div class="score"><span class="l" id="scoreL">0</span><span class="sep">:</span><span class="r" id="scoreR">0</span></div>
+      <div class="status-msg" id="status">Ready</div>
+    </div>
+    <div class="panel right" id="rPanel">
+      <div class="panel-title">RIGHT ANSWERS (keys J K L ;)</div>
+      <div class="opts" id="rightOpts"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"><div class="card" id="overlayContent"></div></div>
+</div>
+
+<script>
+/* =========================================================
+   SOUND — all tones synthesised in code, no audio files
+   ========================================================= */
+var SR=44100, RAW={}, BUF={}, actx=null, master=null, muted=false;
+function att(t){return Math.min(1,t/0.0015);}
+function make(dur,gen,peak){
+  var n=Math.floor(SR*dur),a=new Float32Array(n);gen(a,n);
+  var m=0;for(var i=0;i<n;i++){var v=Math.abs(a[i]);if(v>m)m=v;}
+  var g=m>0?peak/m:0,fade=Math.min(n,Math.floor(SR*0.01));
+  for(i=0;i<n;i++)a[i]*=g;
+  for(i=0;i<fade;i++)a[n-1-i]*=i/fade;
+  return a;
+}
+function bell(f,t){
+  if(t<0)return 0;
+  var p=2*Math.PI*f*t;
+  return att(t)*(Math.sin(p)*Math.exp(-t*7)+0.32*Math.sin(p*2.76)*Math.exp(-t*16)+0.12*Math.sin(p*5.4)*Math.exp(-t*32)+0.18*Math.sin(p*2)*Math.exp(-t*11));
+}
+function buildSounds(){
+  RAW.tap=make(0.09,function(a,n){
+    var lp=0,lp2=0;
+    for(var i=0;i<n;i++){
+      var t=i/SR,r=Math.random()*2-1;
+      lp+=(r-lp)*0.5;lp2+=(lp-lp2)*0.08;
+      a[i]=att(t)*((lp-lp2)*Math.exp(-t*90)*0.9+Math.sin(2*Math.PI*380*t)*Math.exp(-t*50)*0.8+Math.sin(2*Math.PI*1150*t)*Math.exp(-t*85)*0.3);
+    }
+  },0.42);
+  RAW.select=make(0.12,function(a,n){
+    var ph=0;
+    for(var i=0;i<n;i++){
+      var t=i/SR,f=980-120*Math.min(1,t/0.03);
+      ph+=2*Math.PI*f/SR;
+      a[i]=att(t)*(Math.sin(ph)*Math.exp(-t*42)+0.35*Math.sin(ph*2.31)*Math.exp(-t*70));
+    }
+  },0.38);
+  RAW.correct=make(0.55,function(a,n){
+    for(var i=0;i<n;i++){var t=i/SR;a[i]=bell(659.25,t)*0.8+bell(987.77,t-0.085);}
+  },0.5);
+  RAW.wrong=make(0.3,function(a,n){
+    var ph=0,lp=0;
+    for(var i=0;i<n;i++){
+      var t=i/SR,f=115+95*Math.exp(-t*18);
+      ph+=2*Math.PI*f/SR;
+      lp+=((Math.random()*2-1)-lp)*0.05;
+      a[i]=att(t)*(Math.sin(ph)*Math.exp(-t*11)+0.25*Math.sin(ph*1.5)*Math.exp(-t*20)+lp*1.4*Math.exp(-t*30));
+    }
+  },0.45);
+  RAW.place=make(0.32,function(a,n){
+    var ph=0,lp=0,hp=0,prev=0;
+    for(var i=0;i<n;i++){
+      var t=i/SR,f=48+80*Math.exp(-t*25);
+      ph+=2*Math.PI*f/SR;
+      var r=Math.random()*2-1;
+      lp+=(r-lp)*0.06;hp=r-prev;prev=r;
+      a[i]=att(t)*(Math.sin(ph)*Math.exp(-t*13)+lp*1.6*Math.exp(-t*20)+hp*0.12*Math.exp(-t*300));
+    }
+  },0.6);
+  RAW.level=make(1.15,function(a,n){
+    var notes=[523.25,659.25,783.99,1046.5];
+    for(var i=0;i<n;i++){
+      var t=i/SR,s=0;
+      for(var k=0;k<4;k++)s+=bell(notes[k],t-k*0.11)*(k===3?1:0.8);
+      a[i]=s;
+    }
+  },0.5);
+}
+buildSounds();
+function initAudio(){
+  if(actx){if(actx.state==='suspended')actx.resume();return;}
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    actx=new AC();master=actx.createGain();master.gain.value=0.8;master.connect(actx.destination);
+    Object.keys(RAW).forEach(function(k){
+      var b=actx.createBuffer(1,RAW[k].length,SR);
+      b.getChannelData(0).set(RAW[k]);BUF[k]=b;
+    });
+  }catch(e){actx=null;}
+}
+function play(name){
+  if(muted||!actx||!BUF[name])return;
+  try{
+    var s=actx.createBufferSource();s.buffer=BUF[name];
+    if(name==='tap'||name==='select'||name==='place')s.playbackRate.value=0.96+Math.random()*0.08;
+    s.connect(master);s.start();
+  }catch(e){}
+}
+function toggleSound(){
+  muted=!muted;
+  document.getElementById('soundBtn').textContent=muted?'SFX: Off':'SFX: On';
+  if(!muted)initAudio();
+}
+
+/* =========================================================
+   GAME
+   ========================================================= */
+const QUESTIONS=[
+  {q:"6x = 42", a:7, opts:[7,6,36,48], lv:1},
+  {q:"x ÷ 5 = 4", a:20, opts:[20,9,15,25], lv:1},
+  {q:"8x = 72", a:9, opts:[9,8,64,80], lv:1},
+  {q:"x ÷ 7 = 3", a:21, opts:[21,4,10,24], lv:1},
+  {q:"9x = 54", a:6, opts:[6,9,45,63], lv:1},
+  {q:"x ÷ 6 = 8", a:48, opts:[48,2,14,36], lv:1},
+  {q:"4x + 6 = 30", a:6, opts:[6,9,24,8], lv:2},
+  {q:"5x − 8 = 27", a:7, opts:[7,5,35,9], lv:2},
+  {q:"3x + 11 = 29", a:6, opts:[6,8,18,13], lv:2},
+  {q:"6x − 5 = 31", a:6, opts:[6,7,36,11], lv:2},
+  {q:"2x + 13 = 27", a:7, opts:[7,6,14,20], lv:2},
+  {q:"7x − 9 = 26", a:5, opts:[5,7,35,14], lv:2},
+  {q:"4(x + 2) = 28", a:5, opts:[5,7,9,4], lv:3},
+  {q:"6x − 5 = 3x + 16", a:7, opts:[7,5,21,11], lv:3},
+  {q:"3(x − 4) + 7 = 22", a:9, opts:[9,6,12,5], lv:3},
+  {q:"5(x + 1) = 40", a:7, opts:[7,8,9,5], lv:3},
+  {q:"7x + 3 = 4x + 18", a:5, opts:[5,3,21,7], lv:3},
+  {q:"2(x − 5) + 9 = 19", a:10, opts:[10,5,15,7], lv:3},
+  {q:"x / 4 + 5 = 11", a:24, opts:[24,6,19,44], lv:4},
+  {q:"0.4x + 2 = 10", a:20, opts:[20,8,25,12], lv:4},
+  {q:"(x + 5) / 3 = 6", a:13, opts:[13,18,8,11], lv:4},
+  {q:"x / 5 − 3 = 2", a:25, opts:[25,5,15,10], lv:4},
+  {q:"0.6x − 4 = 8", a:20, opts:[20,12,6.67,15], lv:4},
+  {q:"(x − 4) / 2 = 9", a:22, opts:[22,18,14,13], lv:4},
+  {q:"(4x − 3) / 5 = 5", a:7, opts:[7,5,25,10], lv:5},
+  {q:"3(x + 2) − 2x = 17", a:11, opts:[11,7,15,5], lv:5},
+  {q:"0.2x − 1.5 = 3.5", a:25, opts:[25,10,17.5,20], lv:5},
+  {q:"(2x + 5) / 3 − 1 = 6", a:8, opts:[8,11,5,18], lv:5},
+  {q:"4(x − 1) − 2x = 14", a:9, opts:[9,7,11,18], lv:5},
+  {q:"0.5(2x + 6) = 11", a:8, opts:[8,11,5,22], lv:5},
+];
+const DMG=[12,16,20,24,28],TIME_LIMIT=20,LOCK_MS=1200;
+const $=(s)=>document.querySelector(s);
+const els={
+  roundLabel:$("#roundLabel"),dots:$("#dots"),
+  qBadge:$("#qBadge"),qText:$("#qText"),qHint:$("#qHint"),timerFill:$("#timerFill"),
+  lFill:$("#lFill"),rFill:$("#rFill"),lNum:$("#lNum"),rNum:$("#rNum"),
+  leftOpts:$("#leftOpts"),rightOpts:$("#rightOpts"),lPanel:$("#lPanel"),rPanel:$("#rPanel"),
+  scoreL:$("#scoreL"),scoreR:$("#scoreR"),status:$("#status"),
+  arena:$("#arena"),lAnim:$("#lAnim"),rAnim:$("#rAnim"),
+  overlay:$("#overlay"),overlayContent:$("#overlayContent")
+};
+let S={};
+function reset(){S={idx:0,lHP:100,rHP:100,lScore:0,rScore:0,locked:{L:false,R:false},answered:false,time:TIME_LIMIT,timer:null,over:false,opts:[]};}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderHP(){
+  const l=Math.max(0,S.lHP),r=Math.max(0,S.rHP);
+  els.lFill.style.width=l+"%";els.rFill.style.width=r+"%";
+  els.lNum.textContent=l;els.rNum.textContent=r;
+  els.lFill.classList.toggle("hp-warn",l<=35);els.rFill.classList.toggle("hp-warn",r<=35);
+}
+function renderScore(){els.scoreL.textContent=S.lScore;els.scoreR.textContent=S.rScore;}
+function renderDots(){
+  els.roundLabel.textContent=`Q ${Math.min(S.idx+1,QUESTIONS.length)} / ${QUESTIONS.length}`;
+  els.dots.innerHTML="";
+  QUESTIONS.forEach((_,i)=>{
+    const d=document.createElement("span");
+    d.className="dot"+(i<S.idx?" done":"")+(i===S.idx?" cur":"");
+    els.dots.appendChild(d);
+  });
+}
+function renderOpts(q){
+  const opts=shuffle(q.opts),keysL=["A","S","D","F"],keysR=["J","K","L",";"];
+  S.opts=opts;
+  function build(container,keys,side){
+    container.innerHTML="";
+    opts.forEach((v,i)=>{
+      const b=document.createElement("button");
+      b.className="opt";
+      b.innerHTML=`<span class="key">${keys[i]}</span><span>${String.fromCharCode(65+i)}. ${v}</span>`;
+      b.onclick=()=>answer(side,v,b);
+      container.appendChild(b);
+    });
+  }
+  build(els.leftOpts,keysL,"L");build(els.rightOpts,keysR,"R");
+}
+function loadQuestion(){
+  if(S.idx>=QUESTIONS.length){endGame(S.lHP>0?"L":(S.rHP>0?"R":"D"));return;}
+  const q=QUESTIONS[S.idx];
+  S.time=TIME_LIMIT;S.answered=false;S.locked.L=false;S.locked.R=false;
+  els.qBadge.textContent=`Q ${S.idx+1}　·　LV.${q.lv} ${"★".repeat(q.lv)}`;
+  els.qText.textContent=q.q;els.qHint.textContent="Pick the correct answer to strike!";
+  els.timerFill.style.width="100%";els.timerFill.classList.remove("low");
+  els.status.textContent="Go!";
+  els.lPanel.querySelector(".opts").classList.remove("locked");
+  els.rPanel.querySelector(".opts").classList.remove("locked");
+  renderOpts(q);renderDots();
+  play("select");
+  clearInterval(S.timer);S.timer=setInterval(tick,200);
+}
+function answer(side,val,btn){
+  if(S.over||S.answered||S.locked[side])return;
+  initAudio();play("tap");
+  const q=QUESTIONS[S.idx];
+  if(val===q.a){
+    S.answered=true;clearInterval(S.timer);btn.classList.add("correct");
+    attack(side,DMG[q.lv-1]);
+  }else{
+    S.locked[side]=true;btn.classList.add("wrong");
+    els.status.textContent=(side==="L"?"BLUE":"RED")+"wrong — locked 1s!";
+    play("wrong");
+    const panel=side==="L"?els.lPanel:els.rPanel;
+    panel.querySelector(".opts").classList.add("locked");
+    setTimeout(()=>{
+      if(S.over||S.answered)return;
+      S.locked[side]=false;
+      panel.querySelector(".opts").classList.remove("locked");
+      btn.classList.remove("wrong");
+    },LOCK_MS);
+  }
+}
+function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),720);}
+function fireProjectile(side){
+  const p=document.createElement("div");
+  p.className="projectile "+(side==="L"?"left":"right");
+  els.arena.appendChild(p);setTimeout(()=>p.remove(),600);
+}
+function showDamage(hurtSide,dmg){
+  const d=document.createElement("div");
+  d.className="dmg "+(hurtSide==="L"?"left":"right");
+  d.textContent="−"+dmg;els.arena.appendChild(d);setTimeout(()=>d.remove(),1000);
+}
+function attack(side,dmg){
+  const atk=side==="L"?els.lAnim:els.rAnim,hurtAnim=side==="L"?els.rAnim:els.lAnim,hurtSide=side==="L"?"R":"L";
+  replay(atk,"is-attacking");replay(hurtAnim,"is-hurt");
+  fireProjectile(side);play("place");
+  setTimeout(()=>play("correct"),180);
+  els.arena.classList.remove("shake");void els.arena.offsetWidth;els.arena.classList.add("shake");
+  setTimeout(()=>showDamage(hurtSide,dmg),230);
+  if(hurtSide==="L")S.lHP=Math.max(0,S.lHP-dmg);else S.rHP=Math.max(0,S.rHP-dmg);
+  if(side==="L")S.lScore++;else S.rScore++;
+  renderHP();renderScore();
+  els.status.textContent=(side==="L"?"BLUE":"RED")+` hit for ${dmg} damage`;
+  setTimeout(()=>{
+    if(S.lHP<=0||S.rHP<=0)endGame(S.lHP<=0?"R":"L");
+    else{S.idx++;loadQuestion();}
+  },1150);
+}
+function tick(){
+  if(S.over||S.answered)return;
+  S.time-=0.2;
+  const pct=Math.max(0,S.time/TIME_LIMIT*100);
+  els.timerFill.style.width=pct+"%";els.timerFill.classList.toggle("low",S.time<=6);
+  if(S.time<=0){
+    clearInterval(S.timer);S.answered=true;play("wrong");
+    els.status.textContent="Time up! Next question";
+    setTimeout(()=>{if(!S.over){S.idx++;loadQuestion();}},900);
+  }
+}
+function clearConfetti(){els.overlay.querySelectorAll(".confetti").forEach(function(e){e.remove();});}
+function launchConfetti(){
+  clearConfetti();
+  const box=document.createElement("div");box.className="confetti";
+  const colors=["#fbbf24","#3b82f6","#ef4444","#22d3ee","#fff","#a78bfa"];
+  for(let i=0;i<70;i++){
+    const p=document.createElement("i");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[i%colors.length];
+    p.style.width=(5+Math.random()*9)+"px";
+    p.style.height=(9+Math.random()*13)+"px";
+    p.style.animationDuration=(2.4+Math.random()*2.6)+"s";
+    p.style.animationDelay=(Math.random()*0.9)+"s";
+    p.style.opacity="0";
+    box.appendChild(p);
+  }
+  els.overlay.appendChild(box);
+}
+function startGame(){
+  initAudio();play("level");clearConfetti();reset();
+  els.overlay.classList.add("hidden");
+  renderHP();renderScore();renderDots();loadQuestion();
+}
+function endGame(winner){
+  S.over=true;clearInterval(S.timer);play("level");
+  let title,color,figure="";
+  if(winner==="D"){
+    title="DRAW!";color="#fbbf24";
+  }else{
+    const isL=winner==="L";
+    title=isL?"★ BLUE WINS!":"★ RED WINS!";
+    color=isL?"#7dd3fc":"#fca5a5";
+    const svg=(isL?els.lAnim:els.rAnim).querySelector("svg").outerHTML;
+    figure=`<div class="win-stage"><div class="win-glow" style="color:${color}"></div><div class="win-figure ${isL?"":"flip"}" style="color:${color}">${svg}</div></div>`;
+  }
+  els.overlayContent.innerHTML=`
+    ${figure}
+    <h1 class="win-title" style="color:${color};text-shadow:0 4px 18px rgba(0,0,0,.6)">${title}</h1>
+    <p class="sub">FINAL RESULT</p>
+    <div class="win-stats">
+      <div class="win-stat">CORRECT　<b>${S.lScore} : ${S.rScore}</b></div>
+      <div class="win-stat">HP LEFT　<b>${Math.max(0,S.lHP)} : ${Math.max(0,S.rHP)}</b></div>
+      <div class="win-stat">QUESTIONS　<b>${Math.min(S.idx+1,QUESTIONS.length)} / ${QUESTIONS.length}</b></div>
+    </div>
+    <button class="start-btn" onclick="startGame()">PLAY AGAIN</button>`;
+  els.overlay.classList.remove("hidden");
+  if(winner!=="D")launchConfetti();
+}
+function showStart(){
+  els.overlayContent.innerHTML=`
+    <h1>Equation Duel</h1>
+    <p class="sub">Quick-fire equation battle · Grade 7</p>
+    <div class="rules">
+      <div>▸ <b>HOW TO PLAY</b>: Two players pick a side, then <b>race</b> to solve each equation.</div>
+      <div>▸ <b>CORRECT</b>: your knight strikes and drains HP. <b>WRONG</b>: locked for 1s — your rival can steal the answer.</div>
+      <div>▸ <b>LEFT KEYS</b>: A S D F　｜　<b>RIGHT KEYS</b>: J K L ; (or just tap a button)</div>
+      <div>▸ <b>LEVELS</b>: 30 questions from LV.1 one-step ×÷ up to LV.5 mixed fraction/decimal equations. Later levels hit harder.</div>
+      <div>▸ <b>WIN</b>: first player to drain the opponent to 0 HP wins.</div>
+    </div>
+    <button class="start-btn" onclick="startGame()">START BATTLE</button>`;
+  els.overlay.classList.remove("hidden");
+}
+document.addEventListener("keydown",(e)=>{
+  if(S.over)return;
+  const k=e.key.toUpperCase(),mapL={A:0,S:1,D:2,F:3},mapR={J:0,K:1,L:2,";":3};
+  if(k in mapL){const b=els.leftOpts.children[mapL[k]];if(b)b.click();}
+  else if(k in mapR){const b=els.rightOpts.children[mapR[k]];if(b)b.click();}
+});
+reset();renderHP();renderScore();renderDots();showStart();
+</script>
+</body>
+</html>
