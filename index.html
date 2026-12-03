@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Math Gym · 數學筆記</title>
+<title>Math Gym · 數學資源</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -15,114 +15,179 @@
     background: #f5f1e8;
   }
   h1 { color: #2d6a4f; font-size: 28px; margin-bottom: 4px; }
-  .sub { color: #4a4a4a; font-size: 14px; margin-bottom: 32px; }
-  h2 { color: #2d6a4f; font-size: 20px; border-bottom: 2px solid #2d6a4f; padding-bottom: 6px; margin-top: 32px; }
+  .sub { color: #4a4a4a; font-size: 14px; margin-bottom: 24px; }
+
+  /* ---- 分類摺疊 ---- */
+  details.category { margin: 14px 0; }
+  details.category > summary {
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 17px;
+    color: #ffffff;
+    background: #2d6a4f;
+    padding: 11px 16px;
+    border-radius: 8px;
+    list-style: none;
+    user-select: none;
+  }
+  details.category > summary::-webkit-details-marker { display: none; }
+  details.category > summary::before { content: "▸ "; }
+  details.category[open] > summary::before { content: "▾ "; }
+  details.category > summary:hover { background: #245a42; }
+
+  details.group { margin: 10px 0 10px 12px; }
+  details.group > summary {
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    color: #2d6a4f;
+    padding: 6px 12px;
+    border-left: 3px solid #2d6a4f;
+    background: #e8f2ec;
+    border-radius: 0 6px 6px 0;
+    list-style: none;
+    user-select: none;
+  }
+  details.group > summary::-webkit-details-marker { display: none; }
+  details.group > summary::before { content: "+ "; }
+  details.group[open] > summary::before { content: "− "; }
+
+  .items { margin: 8px 0 8px 24px; }
+
   .item {
     display: block;
     background: #ffffff;
     border: 1px solid #d8d8d0;
     border-radius: 8px;
-    padding: 16px 20px;
-    margin: 10px 0;
+    padding: 14px 18px;
+    margin: 8px 0;
     text-decoration: none;
     color: #1a1a1a;
     transition: box-shadow 0.2s;
   }
   .item:hover { box-shadow: 0 2px 8px rgba(45,106,79,0.18); }
-  .item .title { font-weight: bold; font-size: 16px; color: #2d6a4f; }
+  .item .title { font-weight: bold; font-size: 15px; color: #2d6a4f; }
   .item .meta { font-size: 12px; color: #555555; margin-top: 4px; }
-  .note { background: #e8f2ec; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #2d6a4f; margin-top: 32px; }
+  .note { background: #e8f2ec; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #2d6a4f; margin-top: 24px; }
 </style>
 </head>
 <body>
 
-<h1>Math Gym · 數學筆記</h1>
-<div class="sub">Concept 部分 · 自己編寫 · 免費使用</div>
+<h1>Math Gym · 數學資源</h1>
+<div class="sub">Concept 筆記 · 自編小測 · 互動遊戲　｜　免費使用</div>
 
-<h2>中三 (F.3)</h2>
-<a class="item" href="f3/mensuration_logo-concept.pdf" target="_blank">
-  <div class="title">Mensuration 求積法</div>
-  <div class="meta">Volume &amp; Surface Area · Concept · PDF</div>
-</a>
+<!--
+  新增分類：複製一個 <details class="category"> 區塊，改標題同連結即可。
+  新增年級／子分類：喺 category 入面複製一個 <details class="group"> 區塊。
+-->
 
-<h2>中四 (F.4)</h2>
-<a class="item" href="f4/quadratic-concept.pdf" target="_blank">
-  <div class="title">Quadratic Equation 1 一元二次方程</div>
-  <div class="meta">解法、圖像、特殊情況 · Concept · PDF</div>
-</a>
+<details class="category" open>
+  <summary>筆記（Concept）</summary>
 
-<a class="item" href="f4/quadratic2-concept.pdf" target="_blank">
-  <div class="title">Quadratic Equation 2 一元二次方程</div>
-  <div class="meta">Nature of roots、根的關係 · Concept · PDF</div>
-</a>
+  <details class="group">
+    <summary>中三 (F.3)</summary>
+    <div class="items">
+      <a class="item" href="f3/mensuration_logo-concept.pdf" target="_blank">
+        <div class="title">Mensuration 求積法</div>
+        <div class="meta">Volume &amp; Surface Area · Concept · PDF</div>
+      </a>
+    </div>
+  </details>
 
-<a class="item" href="f4/polynomial-concept.pdf" target="_blank">
-  <div class="title">More about Polynomial 續多項式</div>
-  <div class="meta">因式定理、根的性質 · Concept · PDF</div>
-</a>
+  <details class="group">
+    <summary>中四 (F.4)</summary>
+    <div class="items">
+      <a class="item" href="f4/quadratic-concept.pdf" target="_blank">
+        <div class="title">Quadratic Equation 1 一元二次方程</div>
+        <div class="meta">解法、圖像、特殊情況 · Concept · PDF</div>
+      </a>
+      <a class="item" href="f4/quadratic2-concept.pdf" target="_blank">
+        <div class="title">Quadratic Equation 2 一元二次方程</div>
+        <div class="meta">Nature of roots、根的關係 · Concept · PDF</div>
+      </a>
+      <a class="item" href="f4/polynomial-concept.pdf" target="_blank">
+        <div class="title">More about Polynomial 續多項式</div>
+        <div class="meta">因式定理、根的性質 · Concept · PDF</div>
+      </a>
+      <a class="item" href="f4/log-concept.pdf" target="_blank">
+        <div class="title">Logarithmic Functions 對數函數</div>
+        <div class="meta">定義、換底公式、對數圖形 · Concept · PDF</div>
+      </a>
+      <a class="item" href="f4/straightline-concept.pdf" target="_blank">
+        <div class="title">Equation of Straight Line 直線方程</div>
+        <div class="meta">斜率、點斜式、兩點式 · Concept · PDF</div>
+      </a>
+    </div>
+  </details>
 
-<a class="item" href="f4/log-concept.pdf" target="_blank">
-  <div class="title">Logarithmic Functions 對數函數</div>
-  <div class="meta">定義、換底公式、對數圖形 · Concept · PDF</div>
-</a>
+  <details class="group">
+    <summary>中五 (F.5)</summary>
+    <div class="items">
+      <a class="item" href="f5/circles-concept.pdf" target="_blank">
+        <div class="title">Equation of Circles 1 圓的方程</div>
+        <div class="meta">圓方程、半徑、圓心 · Concept · PDF</div>
+      </a>
+      <a class="item" href="f5/circles2-concept.pdf" target="_blank">
+        <div class="title">Equation of Circles 2 圓的方程</div>
+        <div class="meta">切線、圓與直線 · Concept · PDF</div>
+      </a>
+      <a class="item" href="f5/statistics-concept.pdf" target="_blank">
+        <div class="title">Statistics 統計學</div>
+        <div class="meta">標準差、正態分佈 · Concept · PDF</div>
+      </a>
+    </div>
+  </details>
 
-<a class="item" href="f4/straightline-concept.pdf" target="_blank">
-  <div class="title">Equation of Straight Line 直線方程</div>
-  <div class="meta">斜率、點斜式、兩點式 · Concept · PDF</div>
-</a>
+  <details class="group">
+    <summary>中六 (F.6)</summary>
+    <div class="items">
+      <a class="item" href="f6/asgs1-concept.pdf" target="_blank">
+        <div class="title">ASGS 1 等差數列</div>
+        <div class="meta">等差數列、求和 · Concept · PDF</div>
+      </a>
+      <a class="item" href="f6/asgs2-concept.pdf" target="_blank">
+        <div class="title">ASGS 2 等比數列</div>
+        <div class="meta">等比數列、無限級數 · Concept · PDF</div>
+      </a>
+    </div>
+  </details>
 
-<h2>中五 (F.5)</h2>
-<a class="item" href="f5/circles-concept.pdf" target="_blank">
-  <div class="title">Equation of Circles 1 圓的方程</div>
-  <div class="meta">圓方程、半徑、圓心 · Concept · PDF</div>
-</a>
+</details>
 
-<a class="item" href="f5/circles2-concept.pdf" target="_blank">
-  <div class="title">Equation of Circles 2 圓的方程</div>
-  <div class="meta">切線、圓與直線 · Concept · PDF</div>
-</a>
+<details class="category">
+  <summary>遊戲（互動）</summary>
+  <div class="items">
+    <a class="item" href="Game/equation-duel.html" target="_blank">
+      <div class="title">方程對決 · Equation Duel（中文）</div>
+      <div class="meta">中一數學 · 30 題搶答遊戲 · 雙人對戰</div>
+    </a>
+    <a class="item" href="Game/equation-duel-en.html" target="_blank">
+      <div class="title">Equation Duel (English)</div>
+      <div class="meta">Linear Equations · 30 Questions · Two-player Quiz Game</div>
+    </a>
+  </div>
+</details>
 
-<a class="item" href="f5/statistics-concept.pdf" target="_blank">
-  <div class="title">Statistics 統計學</div>
-  <div class="meta">標準差、正態分佈 · Concept · PDF</div>
-</a>
+<details class="category">
+  <summary>小測（Quiz）</summary>
+  <div class="items">
+    <a class="item" href="quiz/ASGS/ASGS_Hins_.pdf" target="_blank">
+      <div class="title">ASGS 等差等比數列</div>
+      <div class="meta">Quiz · PDF</div>
+    </a>
+    <a class="item" href="quiz/Mensuration/Mensuration__Hins_.pdf" target="_blank">
+      <div class="title">Mensuration 求積法</div>
+      <div class="meta">Quiz · PDF</div>
+    </a>
+    <a class="item" href="quiz/Polynomials/Polynomials__Hins_.pdf" target="_blank">
+      <div class="title">Polynomials 多項式</div>
+      <div class="meta">Quiz · PDF</div>
+    </a>
+  </div>
+</details>
 
-<h2>中六 (F.6)</h2>
-<a class="item" href="f6/asgs1-concept.pdf" target="_blank">
-  <div class="title">ASGS 1 等差數列</div>
-  <div class="meta">等差數列、求和 · Concept · PDF</div>
-</a>
-
-<a class="item" href="f6/asgs2-concept.pdf" target="_blank">
-  <div class="title">ASGS 2 等比數列</div>
-  <div class="meta">等比數列、無限級數 · Concept · PDF</div>
-</a>
-
-<h2>遊戲 · 數學對戰</h2>
-<a class="item" href="Game/equation-duel.html" target="_blank">
-  <div class="title">方程對決 · Equation Duel（中文）</div>
-  <div class="meta">中一數學 · 30 題搶答遊戲 · 雙人對戰</div>
-</a>
-<a class="item" href="Game/equation-duel-en.html" target="_blank">
-  <div class="title">Equation Duel (English)</div>
-  <div class="meta">Linear Equations · 30 Questions · Two-player Quiz Game</div>
-</a>
-
-<h2>Quiz · 課題小管測</h2>
-<a class="item" href="quiz/ASGS/ASGS_Hins_.pdf" target="_blank">
-  <div class="title">ASGS 等差等比數列</div>
-  <div class="meta">Quiz · PDF</div>
-</a>
-<a class="item" href="quiz/Mensuration/Mensuration__Hins_.pdf" target="_blank">
-  <div class="title">Mensuration 求積法</div>
-  <div class="meta">Quiz · PDF</div>
-</a>
-<a class="item" href="quiz/Polynomials/Polynomials__Hins_.pdf" target="_blank">
-  <div class="title">Polynomials 多項式</div>
-  <div class="meta">Quiz · PDF</div>
-</a>
 <div class="note">
-本頁只公開 Concept 部分和 Quiz。Exercise 和答案不作公開。
+本頁只公開 Concept 部分、自編小測和遊戲。Exercise 和答案不作公開。
 </div>
 
 </body>
