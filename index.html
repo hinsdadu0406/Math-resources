@@ -8,7 +8,7 @@
   * { box-sizing: border-box; }
   body {
     font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 40px 24px;
     color: #1a1a1a;
@@ -17,24 +17,67 @@
   h1 { color: #2d6a4f; font-size: 28px; margin-bottom: 4px; }
   .sub { color: #4a4a4a; font-size: 14px; margin-bottom: 24px; }
 
-  /* ---- 分類摺疊 ---- */
-  details.category { margin: 14px 0; }
+  /* ---- 分類卡片 ---- */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  details.category {
+    background: #ffffff;
+    border: 1px solid #d8d8d0;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow .2s, transform .2s;
+  }
+  details.category:hover { box-shadow: 0 4px 14px rgba(45,106,79,.15); transform: translateY(-2px); }
+  details.category[open] {
+    grid-column: 1 / -1;
+    box-shadow: 0 4px 14px rgba(45,106,79,.15);
+  }
   details.category > summary {
     cursor: pointer;
-    font-weight: bold;
-    font-size: 17px;
-    color: #ffffff;
-    background: #2d6a4f;
-    padding: 11px 16px;
-    border-radius: 8px;
     list-style: none;
+    padding: 20px 16px;
+    text-align: center;
     user-select: none;
   }
   details.category > summary::-webkit-details-marker { display: none; }
-  details.category > summary::before { content: "▸ "; }
-  details.category[open] > summary::before { content: "▾ "; }
-  details.category > summary:hover { background: #245a42; }
+  .cat-icon {
+    display: block;
+    font-size: 30px;
+    line-height: 1;
+    color: #2d6a4f;
+    margin-bottom: 10px;
+  }
+  .cat-name {
+    display: block;
+    font-weight: bold;
+    font-size: 17px;
+    color: #1a1a1a;
+  }
+  .cat-count {
+    display: block;
+    font-size: 12px;
+    color: #777777;
+    margin-top: 5px;
+  }
+  .cat-arrow {
+    display: block;
+    font-size: 11px;
+    color: #2d6a4f;
+    margin-top: 8px;
+  }
+  details.category[open] > summary {
+    background: #e8f2ec;
+    border-bottom: 2px solid #2d6a4f;
+  }
+  details.category[open] .cat-arrow::after { content: "收起 −"; }
+  details.category:not([open]) .cat-arrow::after { content: "展開 +"; }
+  .category-body { padding: 14px 18px 18px; }
 
+  /* ---- 年級子分類 ---- */
   details.group { margin: 10px 0 10px 12px; }
   details.group > summary {
     cursor: pointer;
@@ -69,6 +112,10 @@
   .item .title { font-weight: bold; font-size: 15px; color: #2d6a4f; }
   .item .meta { font-size: 12px; color: #555555; margin-top: 4px; }
   .note { background: #e8f2ec; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #2d6a4f; margin-top: 24px; }
+
+  @media(max-width:600px){
+    .category-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -77,12 +124,20 @@
 <div class="sub">Concept 筆記 · 自編小測 · 互動遊戲　｜　免費使用</div>
 
 <!--
-  新增分類：複製一個 <details class="category"> 區塊，改標題同連結即可。
-  新增年級／子分類：喺 category 入面複製一個 <details class="group"> 區塊。
+  新增分類：複製一個 <details class="category"> 放進 category-grid，改 icon／標題／數量／連結即可。
+  新增年級：喺 category-body 入面複製一個 <details class="group"> 區塊。
 -->
 
+<div class="category-grid">
+
 <details class="category" open>
-  <summary>筆記（Concept）</summary>
+  <summary>
+    <span class="cat-icon">▤</span>
+    <span class="cat-name">筆記</span>
+    <span class="cat-count">11 份 Concept</span>
+    <span class="cat-arrow"></span>
+  </summary>
+  <div class="category-body">
 
   <details class="group">
     <summary>中三 (F.3)</summary>
@@ -152,39 +207,56 @@
     </div>
   </details>
 
-</details>
-
-<details class="category">
-  <summary>遊戲（互動）</summary>
-  <div class="items">
-    <a class="item" href="Game/equation-duel.html" target="_blank">
-      <div class="title">方程對決 · Equation Duel（中文）</div>
-      <div class="meta">中一數學 · 30 題搶答遊戲 · 雙人對戰</div>
-    </a>
-    <a class="item" href="Game/equation-duel-en.html" target="_blank">
-      <div class="title">Equation Duel (English)</div>
-      <div class="meta">Linear Equations · 30 Questions · Two-player Quiz Game</div>
-    </a>
   </div>
 </details>
 
 <details class="category">
-  <summary>小測（Quiz）</summary>
-  <div class="items">
-    <a class="item" href="quiz/ASGS/ASGS_Hins_.pdf" target="_blank">
-      <div class="title">ASGS 等差等比數列</div>
-      <div class="meta">Quiz · PDF</div>
-    </a>
-    <a class="item" href="quiz/Mensuration/Mensuration__Hins_.pdf" target="_blank">
-      <div class="title">Mensuration 求積法</div>
-      <div class="meta">Quiz · PDF</div>
-    </a>
-    <a class="item" href="quiz/Polynomials/Polynomials__Hins_.pdf" target="_blank">
-      <div class="title">Polynomials 多項式</div>
-      <div class="meta">Quiz · PDF</div>
-    </a>
+  <summary>
+    <span class="cat-icon">◆</span>
+    <span class="cat-name">遊戲</span>
+    <span class="cat-count">2 個互動遊戲</span>
+    <span class="cat-arrow"></span>
+  </summary>
+  <div class="category-body">
+    <div class="items">
+      <a class="item" href="Game/equation-duel.html" target="_blank">
+        <div class="title">方程對決 · Equation Duel（中文）</div>
+        <div class="meta">中一數學 · 30 題搶答遊戲 · 雙人對戰</div>
+      </a>
+      <a class="item" href="Game/equation-duel-en.html" target="_blank">
+        <div class="title">Equation Duel (English)</div>
+        <div class="meta">Linear Equations · 30 Questions · Two-player Quiz Game</div>
+      </a>
+    </div>
   </div>
 </details>
+
+<details class="category">
+  <summary>
+    <span class="cat-icon">✎</span>
+    <span class="cat-name">小測</span>
+    <span class="cat-count">3 份 Quiz</span>
+    <span class="cat-arrow"></span>
+  </summary>
+  <div class="category-body">
+    <div class="items">
+      <a class="item" href="quiz/ASGS/ASGS_Hins_.pdf" target="_blank">
+        <div class="title">ASGS 等差等比數列</div>
+        <div class="meta">Quiz · PDF</div>
+      </a>
+      <a class="item" href="quiz/Mensuration/Mensuration__Hins_.pdf" target="_blank">
+        <div class="title">Mensuration 求積法</div>
+        <div class="meta">Quiz · PDF</div>
+      </a>
+      <a class="item" href="quiz/Polynomials/Polynomials__Hins_.pdf" target="_blank">
+        <div class="title">Polynomials 多項式</div>
+        <div class="meta">Quiz · PDF</div>
+      </a>
+    </div>
+  </div>
+</details>
+
+</div>
 
 <div class="note">
 本頁只公開 Concept 部分、自編小測和遊戲。Exercise 和答案不作公開。
