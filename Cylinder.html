@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>圓柱拆解 · 體積與表面積</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b1424;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    color:#e8edf2;-webkit-tap-highlight-color:transparent}
+  /* 手機關鍵：100vh 在 iOS Safari 含網址列下方，會把按鈕推到可視區外
+     且拉伸 canvas；100dvh 才是真正的可視高度（不支援時退回 100vh） */
+  #stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;cursor:pointer}
+  /* touch-action:none：防止手機把畫布點擊／拖曳搶去當縮放或滾動手勢 */
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+
+  .kicker{position:absolute;top:26px;left:32px;font-size:10px;letter-spacing:.22em;
+    color:#8fa6bf;text-transform:uppercase;pointer-events:none}
+  .tabs{position:absolute;top:20px;right:28px;display:flex;gap:6px}
+  .tab{border:1px solid rgba(143,166,191,.35);background:rgba(11,20,36,.7);
+    color:#8fa6bf;padding:10px 18px;border-radius:999px;font-size:12px;
+    font-family:inherit;letter-spacing:.08em;cursor:pointer;touch-action:manipulation;
+    transition:background .15s,color .15s,transform .08s}
+  .tab:active{transform:scale(.94)}
+  .tab.on{border-color:#e8b04b;color:#0b1424;background:#e8b04b;font-weight:700}
+  .chapter{position:absolute;top:66px;right:32px;font-size:10px;letter-spacing:.16em;
+    color:#6b7f96;pointer-events:none}
+
+  .hint{position:absolute;bottom:70px;left:32px;font-size:11px;color:#6b7f96;
+    letter-spacing:.04em;pointer-events:none}
+  .hint kbd{color:#e8b04b;font-family:inherit;font-weight:700}
+
+  .bottom{position:absolute;bottom:24px;left:0;width:100%;display:flex;
+    align-items:center;justify-content:center;gap:16px}
+  .dots{display:flex;gap:7px;align-items:center}
+  .dot{width:7px;height:7px;border:0;padding:0;border-radius:50%;
+    background:rgba(255,255,255,.18);cursor:pointer;transition:transform .15s,background .15s}
+  .dot.on{background:#e8b04b;transform:scale(1.4)}
+  .pill{border:1px solid rgba(232,176,75,.55);background:rgba(232,176,75,.08);
+    color:#e8b04b;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;
+    padding:11px 20px;border-radius:999px;cursor:pointer;touch-action:manipulation;
+    white-space:nowrap;
+    transition:background .15s,transform .08s}
+  .pill:hover{background:rgba(232,176,75,.18)}
+  .pill:active{transform:scale(.94);background:rgba(232,176,75,.3)}
+  .pill.ghost{border-color:rgba(143,166,191,.3);color:#8fa6bf;background:transparent}
+  .pill.ghost:active{background:rgba(143,166,191,.18)}
+
+  .progress{position:absolute;bottom:0;left:0;width:100%;height:3px;
+    background:rgba(255,255,255,.05);pointer-events:none}
+  .progress i{display:block;height:100%;width:0;background:#e8b04b;transition:width .18s linear}
+
+  @media (max-width:600px){
+    .kicker{top:20px;left:18px;font-size:9px}
+    .tabs{top:16px;right:16px}
+    .tab{padding:6px 12px;font-size:11px}
+    .chapter{top:58px;right:18px;font-size:9px}
+    .hint{bottom:64px;left:18px;font-size:10px}
+    .bottom{bottom:20px;gap:6px}
+    .pill{padding:9px 11px;font-size:11px;letter-spacing:.02em}
+    .dots{gap:5px}
+    .dot{width:6px;height:6px}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div class="kicker">DSE · MENSURATION</div>
+  <div class="tabs">
+    <button class="tab on" id="tabV" type="button">體積 Volume</button>
+    <button class="tab" id="tabA" type="button">表面積 Area</button>
+  </div>
+  <div class="chapter" id="chapter">01 / 05</div>
+  <div class="hint"><kbd>點擊／拖曳</kbd> Tap / Drag　<kbd>← →</kbd> 前後　<kbd>M</kbd> 靜音 Mute</div>
+  <div class="bottom">
+    <button class="pill ghost" id="prev" type="button">上一步 Back</button>
+    <div class="dots" id="dots"></div>
+    <button class="pill" id="next" type="button">下一步 Next →</button>
+    <button class="pill ghost" id="sound" type="button">音效 On</button>
+  </div>
+  <div class="progress"><i id="fill"></i></div>
+</div>
+
+<script>
+/* ============================================================
+   圓柱拆解 · 體積 / 表面積
+   - 手動推進，不再自動播放
+   - 每一步 0.42 秒快轉場，轉完就停住
+   - Web Audio 合成音效（移植自 hins-game skill，無外部音檔）
+   ============================================================ */
+
+var REAL_B64={"zen_step":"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qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//tSxKGDwAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+1LEoYPAAAGkAAAAIAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==","mix_unroll":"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","zen_level":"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"};
+/* ---------- 音效引擎（真實擬音 + hins-game 合成 fallback） ---------- */
+var SR=44100, RAW={}, BUF={}, actx=null, master=null, muted=false;
+function att(t){return Math.min(1,t/0.0015);}
+function make(dur,gen,peak){
+  var n=Math.floor(SR*dur),a=new Float32Array(n);gen(a,n);
+  var m=0;for(var i=0;i<n;i++){var v=Math.abs(a[i]);if(v>m)m=v;}
+  var g=m>0?peak/m:0,fade=Math.min(n,Math.floor(SR*0.01));
+  for(i=0;i<n;i++)a[i]*=g;
+  for(i=0;i<fade;i++)a[n-1-i]*=i/fade;
+  return a;
+}
+function bell(f,t){
+  if(t<0)return 0;
+  var p=2*Math.PI*f*t;
+  return att(t)*(Math.sin(p)*Math.exp(-t*7)+0.32*Math.sin(p*2.76)*Math.exp(-t*16)
+       +0.12*Math.sin(p*5.4)*Math.exp(-t*32)+0.18*Math.sin(p*2)*Math.exp(-t*11));
+}
+function buildSounds(){
+  RAW.tap=make(0.09,function(a,n){var lp=0,lp2=0;for(var i=0;i<n;i++){var t=i/SR,r=Math.random()*2-1;lp+=(r-lp)*0.5;lp2+=(lp-lp2)*0.08;a[i]=att(t)*((lp-lp2)*Math.exp(-t*90)*0.9+Math.sin(2*Math.PI*380*t)*Math.exp(-t*50)*0.8+Math.sin(2*Math.PI*1150*t)*Math.exp(-t*85)*0.3);}},0.42);
+  RAW.select=make(0.12,function(a,n){var ph=0;for(var i=0;i<n;i++){var t=i/SR,f=980-120*Math.min(1,t/0.03);ph+=2*Math.PI*f/SR;a[i]=att(t)*(Math.sin(ph)*Math.exp(-t*42)+0.35*Math.sin(ph*2.31)*Math.exp(-t*70));}},0.38);
+  RAW.correct=make(0.55,function(a,n){for(var i=0;i<n;i++){var t=i/SR;a[i]=bell(659.25,t)*0.8+bell(987.77,t-0.085);}},0.5);
+  RAW.wrong=make(0.3,function(a,n){var ph=0,lp=0;for(var i=0;i<n;i++){var t=i/SR,f=115+95*Math.exp(-t*18);ph+=2*Math.PI*f/SR;lp+=((Math.random()*2-1)-lp)*0.05;a[i]=att(t)*(Math.sin(ph)*Math.exp(-t*11)+0.25*Math.sin(ph*1.5)*Math.exp(-t*20)+lp*1.4*Math.exp(-t*30));}},0.45);
+  RAW.place=make(0.32,function(a,n){var ph=0,lp=0,hp=0,prev=0;for(var i=0;i<n;i++){var t=i/SR,f=48+80*Math.exp(-t*25);ph+=2*Math.PI*f/SR;var r=Math.random()*2-1;lp+=(r-lp)*0.06;hp=r-prev;prev=r;a[i]=att(t)*(Math.sin(ph)*Math.exp(-t*13)+lp*1.6*Math.exp(-t*20)+hp*0.12*Math.exp(-t*300));}},0.6);
+  RAW.level=make(1.15,function(a,n){var notes=[523.25,659.25,783.99,1046.5];for(var i=0;i<n;i++){var t=i/SR,s=0;for(var k=0;k<4;k++)s+=bell(notes[k],t-k*0.11)*(k===3?1:0.8);a[i]=s;}},0.5);
+  /* 為每個互動設計的專屬音色 */
+  RAW.slice=make(0.14,function(a,n){var lp=0,bp=0;for(var i=0;i<n;i++){var t=i/SR,r=Math.random()*2-1;lp+=(r-lp)*0.28;bp=lp-bp*0.25;a[i]=att(t)*(bp*2.0*Math.exp(-t*26)+Math.sin(2*Math.PI*(760+520*t)*t)*0.14*Math.exp(-t*34));}},0.32);
+  RAW.slide=make(0.20,function(a,n){var lp=0;for(var i=0;i<n;i++){var t=i/SR,r=Math.random()*2-1;lp+=(r-lp)*0.10;var f=190+560*t;a[i]=att(t)*(lp*1.9*Math.exp(-t*18)+Math.sin(2*Math.PI*f*t)*0.16*Math.exp(-t*24));}},0.30);
+  RAW.pop=make(0.12,function(a,n){for(var i=0;i<n;i++){var t=i/SR;a[i]=att(t)*(Math.sin(2*Math.PI*480*t)*Math.exp(-t*42)+0.35*Math.sin(2*Math.PI*960*t)*Math.exp(-t*70));}},0.42);
+  RAW.snap=make(0.18,function(a,n){var lp=0,prev=0;for(var i=0;i<n;i++){var t=i/SR,r=Math.random()*2-1;lp+=(r-lp)*0.12;var hp=r-prev;prev=r;a[i]=att(t)*(Math.sin(2*Math.PI*(1200-500*t)*t)*0.55*Math.exp(-t*34)+hp*0.18*Math.exp(-t*120));}},0.46);
+  RAW.back=make(0.20,function(a,n){var ph=0;for(var i=0;i<n;i++){var t=i/SR,f=620-300*Math.min(1,t/0.12);ph+=2*Math.PI*f/SR;a[i]=att(t)*(Math.sin(ph)*Math.exp(-t*22)+0.22*Math.sin(ph*0.5)*Math.exp(-t*30));}},0.34);
+}
+buildSounds();
+function initAudio(){
+  if(actx){if(actx.state==='suspended')actx.resume();return;}
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    actx=new AC();master=actx.createGain();master.gain.value=0.8;master.connect(actx.destination);
+    Object.keys(RAW).forEach(function(k){var b=actx.createBuffer(1,RAW[k].length,SR);b.getChannelData(0).set(RAW[k]);BUF[k]=b;});
+    decodeReal();
+  }catch(e){actx=null;}
+}
+var REAL={}, decoding=false, realReady=false;
+/* 用戶試聽後的選擇（soundboard.html）：
+   - 剪開拖曳(slice) → uisfx zen progress-step
+   - 攤開拖曳(slide) → Mixkit paper slide（放慢播放）
+   - 疊高完成(level) → uisfx zen level-up
+   其他全部用合成音。 */
+var REAL_SRC={slice:'zen_step',slide:'mix_unroll',level:'zen_level'};
+var preCtx=null;
+function preloadDecode(){
+  if(preCtx)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    preCtx=new AC();
+    Object.keys(REAL_B64).forEach(function(k){
+      var bin=atob(REAL_B64[k]),arr=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+      preCtx.decodeAudioData(arr.buffer,function(b){REAL[k]=b;
+        if(Object.keys(REAL).length===Object.keys(REAL_B64).length)realReady=true;
+      },function(){});
+    });
+  }catch(e){}
+}
+function decodeReal(){
+  /* 若 preload 已完成，直接把 buffer 轉到主 context 用不到，Real 已是 AudioBuffer，可共用 */
+  if(realReady)return;
+  if(!actx||decoding)return;
+  decoding=true;
+  Object.keys(REAL_B64).forEach(function(k){
+    try{
+      var bin=atob(REAL_B64[k]),arr=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+      actx.decodeAudioData(arr.buffer,function(b){
+        REAL[k]=b;
+        if(Object.keys(REAL).length===Object.keys(REAL_B64).length){realReady=true;flushPending();}
+      },function(){});
+    }catch(e){}
+  });
+}
+function play(name,rate){
+  if(muted||!actx)return;
+  try{
+    var rn=REAL_SRC[name]||null;
+    var buf=rn?(REAL[rn]||null):null;
+    if(buf){
+      var s=actx.createBufferSource();s.buffer=buf;
+      s.playbackRate.value=rate||1;
+      s.connect(master);s.start();return;
+    }
+  }catch(e){}
+  if(!BUF[name])return;
+  try{var s=actx.createBufferSource();s.buffer=BUF[name];
+    if(rate)s.playbackRate.value=rate;
+    else if(name==='tap'||name==='select'||name==='place')s.playbackRate.value=0.96+Math.random()*0.08;
+    s.connect(master);s.start();}catch(e){}
+}
+/* 第一次初始化非同步（不卡介面）；之後已 ready 就同步播放，拖曳才不會延遲 */
+var SFX_LOG=[];
+var pending=[];
+function sfx(name,rate){
+  SFX_LOG.push(name||'init');
+  if(!name)return;
+  if(!actx){setTimeout(function(){initAudio();sfx(name,rate);},0);return;}
+  if(REAL_SRC[name]&&!realReady){pending.push([name,rate]);return;}
+  play(name,rate);
+}
+function flushPending(){var q=pending;pending=[];q.forEach(function(x){play(x[0],x[1]);});}
+function toggleSound(){
+  muted=!muted;
+  document.getElementById('sound').textContent=muted?'音效 Off':'音效 On';
+  if(!muted)sfx('select');
+}
+
+/* ---------- 畫布 ---------- */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W,H,DPR;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const fade=(a,at=0)=>clamp((a-at)/(1-at||1));
+
+function layout(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  /* 用 canvas 實際顯示尺寸，不用 window.inner*：兩者不一致時會拉伸變形 */
+  W=Math.max(1,Math.round(cv.clientWidth||window.innerWidth));
+  H=Math.max(1,Math.round(cv.clientHeight||window.innerHeight));
+  cv.width=W*DPR;cv.height=H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const p=W/H<1;
+  V={N:12, rx:Math.min(W*(p?.28:.14),150), CY:H*0.74};
+  V.ry=V.rx*0.30; V.sh=Math.min(H*0.018,18);
+
+  const rx=Math.min(W*(p?0.11:0.075),92);
+  const rw=2*Math.PI*rx, gap=rx*0.34, rh=Math.min(H*(p?0.26:0.30),rx*4.2);
+  const total=rw+gap+2*rx;
+  const left=(W-total)/2;
+  A={rx:rx, ry:rx*0.30, rw:rw, rh:rh, gap:gap,
+     left:left, right:left+rw, top:H*0.47, bottom:H*0.47+rh,
+     cx:left+rw/2,
+     circleX:left+rw+gap+rx};
+}
+let V={},A={};
+
+function text(str,x,y,size,color,weight=500,align='center',space=0){
+  ctx.save();ctx.textAlign=align;ctx.textBaseline='middle';
+  ctx.fillStyle=color;
+  ctx.font=`${weight} ${size}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  if('letterSpacing' in ctx)ctx.letterSpacing=space+'px';
+  ctx.fillText(str,x,y);ctx.restore();
+}
+function grid(){
+  ctx.fillStyle='#0b1424';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(120,155,190,0.055)';ctx.lineWidth=1;
+  const g=44;ctx.beginPath();
+  for(let x=(W%g)/2;x<W;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,H);}
+  for(let y=(H%g)/2;y<H;y+=g){ctx.moveTo(0,y);ctx.lineTo(W,y);}
+  ctx.stroke();
+}
+function ellipse(cx,cy,rx,ry,fill,stroke,lw=1.4){
+  ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}
+}
+
+/* ---------- 模式與步驟 ---------- */
+const MODES={
+  volume:{name:'體積',steps:['一個圓柱，是一疊圓','半徑 r','一片 = πr²','疊高 h','πr² × h','V = πr²h'],
+    stepsEn:['A cylinder is a stack of circles','Radius r','One slice = πr²','Stack to height h','πr² × h','V = πr²h'],
+    sound:[null,'tap','place','pop','select','correct']},
+  area:{name:'表面積',steps:['側面剪開會變甚麼？','沿虛線剪開','攤開側面','取下兩個圓','標出尺寸','表面積公式'],
+    stepsEn:['Cut the curved side','Cut along the dashed line','Unroll the curved side',
+             'Take out the two circles','Label the dimensions','Surface area formula'],
+    sound:[null,'select','snap','slide','tap','correct']}
+};
+const params=new URLSearchParams(location.search);
+let mode=params.get('mode')==='area'?'area':'volume';
+let idx=0, anim=1, animStart=null, raf=null;
+let cut=0, unroll=0, stack=0;   // 拖曳進度 0..1
+let TRANS=420; // ms，可按步驟調整
+function gated(){
+  if(mode==='area')return idx===1||idx===2;
+  if(mode==='volume')return idx===3;   // 疊高：往上拖
+  return false;
+}
+function durFor(m,s){
+  if(m==='area'){
+    if(s===2)return 1100;   // 攤開要看清楚，刻意放慢
+    if(s===3)return 750;    // 兩個圓移出
+  }
+  if(m==='volume'&&s===3)return 650; // 疊高
+  return 420;
+}
+
+function stepCount(){return MODES[mode].steps.length;}
+/* 關鍵：狀態一變就同步重繪，不等 rAF。
+   嵌入預覽 / 背景分頁會節流 rAF，只靠它會出現「按了要再按一下才換畫面」。 */
+function requestRender(){
+  render();
+  if(animStart!==null && !raf)raf=requestAnimationFrame(frame);
+}
+function frame(now){
+  raf=null;
+  if(animStart!==null){
+    const p=clamp((now-animStart)/TRANS);
+    anim=p;
+    if(p>=1)animStart=null;
+  }
+  render();
+  if(animStart!==null && !raf)raf=requestAnimationFrame(frame);
+}
+function syncUI(){
+  const n=stepCount();
+  document.getElementById('chapter').textContent=
+    String(idx+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')+' — '+
+    MODES[mode].steps[idx]+' / '+MODES[mode].stepsEn[idx];
+  document.getElementById('fill').style.width=((idx+1)/n*100)+'%';
+  document.getElementById('tabV').classList.toggle('on',mode==='volume');
+  document.getElementById('tabA').classList.toggle('on',mode==='area');
+  const next=document.getElementById('next');
+  next.textContent=idx===n-1?'重新開始 Restart ↺':'下一步 Next →';
+  // 表面積第 1 頁是「提出問題」，點畫面就直接開始剪，不給跳過用的下一步
+  next.style.visibility=(mode==='area'&&idx===0)?'hidden':'visible';
+  document.querySelector('.hint').innerHTML=gated()
+    ? '<kbd>拖曳</kbd> Drag　<kbd>← →</kbd> 前後　<kbd>M</kbd> 靜音 Mute'
+    : '<kbd>點擊</kbd> Tap　<kbd>← →</kbd> 前後　<kbd>M</kbd> 靜音 Mute';
+  document.getElementById('prev').style.opacity=idx===0?'.35':'1';
+  const dots=document.getElementById('dots');dots.innerHTML='';
+  for(let i=0;i<n;i++){
+    const b=document.createElement('button');
+    b.type='button';b.className='dot'+(i===idx?' on':'');
+    onTap(b,()=>{sfx('select');idx=i;anim=1;animStart=null;syncUI();requestRender();});
+    dots.appendChild(b);
+  }
+}
+function setMode(m){
+  if(m===mode)return;
+  sfx('select');
+  mode=m;idx=0;anim=1;animStart=null;
+  cut=0;unroll=0;stack=0;
+  history.replaceState(null,'',location.pathname+'?mode='+m);
+  syncUI();requestRender();
+}
+function advance(){
+  const n=stepCount();
+  const s=MODES[mode].sound;
+  let going;
+  if(idx===n-1){ idx=0; going=0; sfx('select'); }
+  else {
+    const sound=s[idx+1];
+    if(sound)sfx(sound);
+    if(idx+1===n-1)setTimeout(()=>sfx('level'),280);
+    idx++; going=idx;
+  }
+  // 進入拖曳步驟時不要自動播放，交給使用者的手
+  if(gated()){
+    anim=1;animStart=null;
+    if(mode==='area'){
+      if(going===1){cut=0;unroll=0;}
+      if(going===2){cut=1;unroll=0;}
+    }else if(going===3){stack=0;}
+  }else{
+    TRANS=durFor(mode,going);
+    anim=0;animStart=performance.now();
+  }
+  if(mode==='area'){
+    if(idx===0){cut=0;unroll=0;}
+    if(idx===3){cut=1;unroll=1;}
+  }
+  if(mode==='volume'&&idx===0)stack=0;
+  syncUI();requestRender();
+}
+function back(){
+  if(idx===0)return;
+  sfx('back');
+  const from=idx;
+  idx--;
+  if(mode==='area'){
+    if(idx===0){cut=0;unroll=0;}
+    if(idx===1){unroll=0;}
+  }
+  if(mode==='volume'&&idx===0)stack=0;
+  if(gated()){
+    anim=1;animStart=null;             // 回到拖曳頁，等使用者再拖一次
+    if(mode==='volume'&&idx===3)stack=0;
+  }else{
+    TRANS=durFor(mode,from);           // 回退也播一次動畫，不再瞬跳
+    anim=0;animStart=performance.now();
+  }
+  syncUI();requestRender();
+}
+
+/* ---------- 體積模式 ---------- */
+function drawVolume(step,a){
+  const small=Math.min(W,H)<600;
+  // 標題（前三步顯示，之後淡出）
+  const ta=step<=1?1:step===2?clamp(1-a):0;
+  if(ta>0){
+    ctx.save();ctx.globalAlpha=ta;
+    text('VOLUME OF A CYLINDER',W/2,H*0.19,small?18:28,'#e8b04b',700,'center',5);
+    text('一個圓柱，其實是一疊圓。 / A cylinder is a stack of circles.',
+      W/2,H*0.19+(small?26:36),small?10:13,'#8fa6bf');
+    ctx.restore();
+  }
+
+  const prog=step===3?stack:ease(a);
+  let count=step<=2?1:step===3?1+Math.round(prog*(V.N-1)):V.N;
+  let alpha=step===0?0.35:1;   // 最後一頁保留完整圓柱
+  const topY=V.CY-(count-1)*V.sh;
+
+  ctx.save();ctx.globalAlpha=alpha;
+  if(count>1){
+    ctx.fillStyle='rgba(74,168,168,0.075)';
+    ctx.fillRect(W/2-V.rx,topY,V.rx*2,V.CY-topY);
+    ctx.strokeStyle='rgba(120,205,205,0.35)';ctx.lineWidth=1.2;
+    ctx.beginPath();
+    ctx.moveTo(W/2-V.rx,topY);ctx.lineTo(W/2-V.rx,V.CY);
+    ctx.moveTo(W/2+V.rx,topY);ctx.lineTo(W/2+V.rx,V.CY);ctx.stroke();
+  }
+  for(let i=0;i<count;i++){
+    const y=V.CY-i*V.sh,top=i===count-1;
+    ellipse(W/2,y,V.rx,V.ry,
+      top?'rgba(74,168,168,0.30)':'rgba(74,168,168,0.055)',
+      top?'rgba(140,225,225,0.95)':'rgba(120,205,205,0.30)',top?2:1);
+  }
+  ctx.restore();
+
+  // 半徑：從圓心畫到圓周邊緣（此頁只有 r）
+  if(step===1){
+    const t=fade(a,.35);ctx.save();ctx.globalAlpha=t;
+    ctx.strokeStyle='#e8b04b';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(W/2,V.CY);ctx.lineTo(W/2+V.rx,V.CY);ctx.stroke();
+    ctx.fillStyle='#e8b04b';
+    ctx.beginPath();ctx.arc(W/2,V.CY,3.2,0,Math.PI*2);ctx.fill();  // 圓心點
+    text('r',W/2+V.rx*.5,V.CY-12,small?15:18,'#e8b04b',700,'center');
+    ctx.restore();
+  }
+  // 下一頁：πr² 才放進圓內
+  if(step===2){
+    ctx.save();ctx.globalAlpha=fade(a,.2);
+    text('πr²',W/2,V.CY,small?19:23,'#e8edf2',700);
+    text('底面積 / Base area = πr²',W/2,V.CY+V.ry+34,small?14:19,'#e8b04b',700);
+    text('一片的面積 / Area of one slice',W/2,V.CY+V.ry+58,small?9:12,'#8fa6bf');
+    ctx.restore();
+  }
+  if(step===3){
+    if(stack<1){
+      const tTop=V.CY-(V.N-1)*V.sh;
+      text('按住往上拖，把圓疊高 / Drag up to stack',
+        W/2,tTop-V.ry-40,small?11:15,'#e8b04b',700);
+      // 細爪懸停喺頂盤上方（cue，唔接觸盤面）＋側邊細箭頭向上
+      const curTopY=V.CY-(count-1)*V.sh, gs=small?8:11;
+      drawClawIcon(W/2,curTopY,gs,'#e8b04b');
+      drawArrowIcon(W/2+gs*3.4,curTopY-V.ry-gs*1.6,gs,'#e8b04b','u');
+    }
+  }
+  // 高
+  if(step>=4){
+    const t=step===4?fade(a,.2):1;ctx.save();ctx.globalAlpha=t;
+    const hx=W/2+V.rx+30;
+    ctx.strokeStyle='#e8b04b';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(hx,topY);ctx.lineTo(hx,V.CY);
+    ctx.moveTo(hx-6,topY);ctx.lineTo(hx+6,topY);
+    ctx.moveTo(hx-6,V.CY);ctx.lineTo(hx+6,V.CY);ctx.stroke();
+    text('h',hx+14,(topY+V.CY)/2,small?17:20,'#e8b04b',700,'left');
+    ctx.restore();
+  }
+  // 公式
+  if(step===4){
+    ctx.save();ctx.globalAlpha=fade(a,.4);
+    text('πr²  ×  h',W/2,H*0.30,small?25:38,'#e8edf2',700,'center',3);
+    ctx.restore();
+  }
+  if(step===5){
+    ctx.save();ctx.globalAlpha=fade(a,.1);
+    text('VOLUME · 體積',W/2,H*0.17,small?12:16,'#e8b04b',700,'center',3);
+    text('πr²  ×  h',W/2,H*0.25,small?19:28,'#8fa6bf',600,'center',3);
+    text('V = πr²h',W/2,H*0.36,small?42:76,'#e8b04b',700,'center',4);
+    text('體積 / Volume = 底面積 × 高 / Base area × height',
+      W/2,H*0.44,small?10:14,'#8fa6bf');
+    ctx.restore();
+  }
+}
+
+/* ---------- 表面積模式 ---------- */
+function drawStrips(u){
+  const K=36;
+  for(let k=0;k<K;k++){
+    const t0=2*Math.PI*k/K,t1=2*Math.PI*(k+1)/K;
+    const ax=A.cx+A.rx*Math.cos(t0), bx=A.cx+A.rx*Math.cos(t1);
+    const ay0=A.top+A.ry*Math.sin(t0), by0=A.top+A.ry*Math.sin(t1);
+    const ay1=A.bottom+A.ry*Math.sin(t0), by1=A.bottom+A.ry*Math.sin(t1);
+    const fx0=A.left+(t0/(2*Math.PI))*A.rw, fx1=A.left+(t1/(2*Math.PI))*A.rw;
+    const x0=ax+(fx0-ax)*u, x1=bx+(fx1-bx)*u;
+    const y0=ay0+(A.top-ay0)*u, y1=by0+(A.top-by0)*u;
+    const z0=ay1+(A.bottom-ay1)*u, z1=by1+(A.bottom-by1)*u;
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineTo(x1,z1);ctx.lineTo(x0,z0);ctx.closePath();
+    const shade=0.5+0.5*Math.cos((t0+t1)/2);
+    // 以前只有 0.05–0.16，攤開後幾乎透明，看不出是長方形；加深到 0.20–0.38
+    ctx.fillStyle=`rgba(74,168,168,${(0.20+0.18*shade).toFixed(3)})`;ctx.fill();
+  }
+  // 外框：圓柱 → 長方形
+  ctx.save();
+  ctx.globalAlpha=clamp(1-u*1.8);   // 拖曳一開始就淡出，避免和提示文字重疊
+  ctx.strokeStyle='rgba(140,225,225,0.75)';ctx.lineWidth=1.6;
+  ellipse(A.cx,A.top,A.rx,A.ry,null,'rgba(140,225,225,0.75)',1.6);
+  ellipse(A.cx,A.bottom,A.rx,A.ry,null,'rgba(140,225,225,0.5)',1.2);
+  ctx.restore();
+  if(u>0.12){
+    ctx.save();ctx.globalAlpha=clamp((u-0.12)/0.38);
+    ctx.strokeStyle='rgba(140,225,225,0.85)';ctx.lineWidth=1.8;
+    ctx.strokeRect(A.left,A.top,A.rw,A.rh);
+    ctx.restore();
+  }
+}
+/* 迷你剪刀：刀尖朝下（順著下拉方向），交叉刀身＋上方兩個手環 */
+function drawScissors(x,y,s,color){
+  ctx.save();
+  ctx.strokeStyle=color;ctx.lineCap='round';
+  ctx.lineWidth=Math.max(1.6,s*0.17);
+  ctx.beginPath();
+  ctx.moveTo(x-s*0.40,y-s*0.50);ctx.lineTo(x+s*0.26,y+s*0.72);
+  ctx.moveTo(x+s*0.40,y-s*0.50);ctx.lineTo(x-s*0.26,y+s*0.72);
+  ctx.stroke();
+  ctx.lineWidth=Math.max(1.1,s*0.11);
+  ctx.beginPath();
+  ctx.arc(x-s*0.48,y-s*0.70,s*0.30,0,Math.PI*2);
+  ctx.moveTo(x+s*0.48+s*0.30,y-s*0.70);
+  ctx.arc(x+s*0.48,y-s*0.70,s*0.30,0,Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+}
+/* 膠囊輪廓（線稿用） */
+function capsule(x1,y1,x2,y2,r){
+  var a=Math.atan2(y2-y1,x2-x1);
+  ctx.beginPath();
+  ctx.arc(x1,y1,r,a+Math.PI/2,a+Math.PI*1.5);
+  ctx.arc(x2,y2,r,a-Math.PI/2,a+Math.PI/2);
+  ctx.closePath();
+}
+/* 細手圖示（照參考圖案：手臂由右伸入、手指朝左扣住邊緣、拇指喺下、
+   袖口＋鈕扣，只描線唔填色），尺寸同小剪刀／細爪同級 */
+function drawGrip(x,y,s,color){
+  ctx.save();
+  ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.1,s*0.15);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // 4 隻手指（橫向小膠囊，朝左扣過邊緣）
+  for(var i=-1.5;i<=1.5;i++){
+    var fy=y+i*s*0.46;
+    capsule(x-s*0.12,fy,x-s*0.58,fy,s*0.17);ctx.stroke();
+  }
+  // 拇指（下面彎返上，照參考圖）
+  ctx.beginPath();
+  ctx.moveTo(x-s*0.15,y+s*0.78);
+  ctx.quadraticCurveTo(x-s*0.58,y+s*1.02, x-s*0.5,y+s*1.26);
+  ctx.stroke();
+  // 掌心輪廓（垂直膠囊）
+  capsule(x+s*0.38,y-s*0.72,x+s*0.38,y+s*0.72,s*0.36);ctx.stroke();
+  // 袖口（矩形＋鈕扣）
+  ctx.strokeRect(x+s*0.78,y-s*0.5,s*0.52,s*1.0);
+  ctx.beginPath();ctx.arc(x+s*1.04,y,s*0.07,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
+/* 細箭頭圖示（同小剪刀同級嘅 cue）：dir 'r'＝向右、'u'＝向上 */
+function drawArrowIcon(x,y,s,color,dir){
+  ctx.save();
+  ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.3,s*0.18);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  var hx=s*0.3,hl=s*0.38;   // 箭頭頭半寬／頭長
+  ctx.beginPath();
+  if(dir==='u'){
+    ctx.moveTo(x,y+s*0.62);ctx.lineTo(x,y-s*0.62);
+    ctx.moveTo(x-hx,y-s*0.26);ctx.lineTo(x,y-s*0.62);ctx.lineTo(x+hx,y-s*0.26);
+  }else{
+    ctx.moveTo(x-s*0.62,y);ctx.lineTo(x+s*0.62,y);
+    ctx.moveTo(x+s*0.62-hl,y-hx);ctx.lineTo(x+s*0.62,y);ctx.lineTo(x+s*0.62-hl,y+hx);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+/* 細爪圖示（照參考圖結構：直臂＋末端折角勾朝內，三爪約120°），
+   懸停喺頂盤上方，跟住疊高上升，細小程度同小剪刀一樣 */
+function drawClawIcon(cx,curY,s,color){
+  ctx.save();
+  ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
+  const cy=curY-V.ry-12-1.5*s;   // 爪尖離盤面約 12px
+  // 吊桿（細直線）＋關節球
+  ctx.lineWidth=Math.max(1.2,s*0.12);
+  ctx.beginPath();ctx.moveTo(cx,cy-s*1.15);ctx.lineTo(cx,cy-s*0.32);ctx.stroke();
+  ctx.lineWidth=Math.max(1.5,s*0.15);
+  ctx.beginPath();ctx.arc(cx,cy,s*0.30,0,Math.PI*2);ctx.stroke();
+  // 三爪：直臂向外落，末端折角成短勾（勾朝內）
+  ctx.lineWidth=Math.max(1.5,s*0.17);
+  [-1,1].forEach(function(d){
+    ctx.beginPath();
+    ctx.moveTo(cx+d*s*0.25,cy+s*0.22);
+    ctx.lineTo(cx+d*s*0.95,cy+s*1.02);
+    ctx.lineTo(cx+d*s*0.66,cy+s*1.48);
+    ctx.stroke();
+  });
+  // 中爪：沿垂直直落、較長，折角略朝內
+  ctx.beginPath();
+  ctx.moveTo(cx+s*0.05,cy+s*0.30);
+  ctx.lineTo(cx+s*0.08,cy+s*1.25);
+  ctx.lineTo(cx+s*0.34,cy+s*1.50);
+  ctx.stroke();
+  ctx.restore();
+}
+function drawCut(t){
+  ctx.save();
+  const small=Math.min(W,H)<600;
+  const x=A.cx+A.rx;
+  const y0=A.top, y1=A.bottom;   // 貼齊圓柱右緣（上下橢圓最右點）
+  const hy=y0+(y1-y0)*t;
+  // 全程淡虛線：引導視線到剪開的終點
+  ctx.strokeStyle='rgba(232,176,75,0.32)';ctx.lineWidth=1.5;
+  ctx.setLineDash([5,7]);
+  ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke();
+  // 已剪開的段落：亮虛線
+  ctx.strokeStyle='#e8b04b';ctx.lineWidth=2;
+  ctx.setLineDash([7,7]);
+  ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,hy);ctx.stroke();
+  ctx.setLineDash([]);
+  // 拖曳點：迷你剪刀（刀尖朝下）
+  drawScissors(x,hy,small?9:12,'#e8b04b');
+  if(t<1){
+    text('按住往下拖 / Drag down to cut',W/2,A.top-48,small?11:15,'#e8b04b',700);
+  }else{
+    text('剪開了 / Cut!',W/2,A.top-48,small?11:15,'#e8b04b',700);
+  }
+  ctx.restore();
+}
+function drawCircles(t){
+  const fromY=[A.top,A.bottom], toY=[A.top+A.rh*0.04,A.top+A.rh*0.96];
+  for(let i=0;i<2;i++){
+    const x=A.cx+(A.circleX-A.cx)*t;
+    const y=fromY[i]+(toY[i]-fromY[i])*t;
+    const ry=A.ry+(A.rx-A.ry)*t;
+    ellipse(x,y,A.rx,ry,'rgba(74,168,168,0.20)','rgba(140,225,225,0.95)',1.8);
+    if(t>0.75){
+      ctx.save();ctx.globalAlpha=fade(t,.75);
+      text('πr²',x,y,Math.min(W,H)<600?14:18,'#e8b04b',700);
+      ctx.restore();
+    }
+  }
+}
+function drawAreaLabels(t){
+  ctx.save();ctx.globalAlpha=t;
+  const small=Math.min(W,H)<600;
+  // 長 = 2πr
+  ctx.strokeStyle='rgba(143,166,191,.7)';ctx.lineWidth=1;
+  const yb=A.bottom+18;
+  ctx.beginPath();ctx.moveTo(A.left,yb-5);ctx.lineTo(A.left,yb+5);
+  ctx.moveTo(A.right,yb-5);ctx.lineTo(A.right,yb+5);
+  ctx.moveTo(A.left,yb);ctx.lineTo(A.right,yb);ctx.stroke();
+  text('2πr = 圓周 / circumference',W/2,yb+20,small?11:16,'#e8b04b',700);
+  // 高 = h（窄螢幕時改放長方形內側，避免被裁掉）
+  const inside=A.left<30, hx=inside?A.left+14:A.left-16;
+  ctx.strokeStyle='rgba(143,166,191,.7)';
+  ctx.beginPath();ctx.moveTo(hx,A.top);ctx.lineTo(hx,A.bottom);
+  ctx.moveTo(hx-5,A.top);ctx.lineTo(hx+5,A.top);
+  ctx.moveTo(hx-5,A.bottom);ctx.lineTo(hx+5,A.bottom);ctx.stroke();
+  text('h',hx+(inside?12:-12),(A.top+A.bottom)/2,small?14:18,'#e8b04b',700,inside?'left':'right');
+  text('側面 = 長方形 / Side = rectangle',W/2,A.top-26,small?10:14,'#8fa6bf',600);
+  ctx.restore();
+}
+function drawAreaFormula(t){
+  const small=Math.min(W,H)<600;
+  ctx.save();ctx.globalAlpha=t;
+  text('總表面積 / Total surface area = 2πrh + 2πr²',
+    W/2,H*0.12,small?14:24,'#e8b04b',700,'center',1);
+  text('= 2πr(h + r)',W/2,H*0.20,small?21:38,'#e8edf2',700,'center',2);
+  text('側面 + 上下兩個圓 / Curved side + two circles',
+    W/2,H*0.27,small?10:13,'#8fa6bf');
+  ctx.restore();
+}
+/* 紅線對應：長方形上下邊（2πr）＝兩個圓嘅圓周；左右豎邊係 h，唔畫紅 */
+function drawRedSeams(t){
+  ctx.save();ctx.globalAlpha=t;
+  ctx.strokeStyle='#e0554a';ctx.lineWidth=2.6;ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(A.left,A.top);ctx.lineTo(A.right,A.top);
+  ctx.moveTo(A.left,A.bottom);ctx.lineTo(A.right,A.bottom);
+  ctx.stroke();
+  ctx.beginPath();   // 上圓（完整圓周）
+  ctx.ellipse(A.circleX,A.top+A.rh*0.04,A.rx,A.rx,0,0,Math.PI*2);
+  ctx.stroke();
+  ctx.beginPath();   // 下圓（完整圓周）
+  ctx.ellipse(A.circleX,A.top+A.rh*0.96,A.rx,A.rx,0,0,Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+}
+function drawArea(step,a){
+  const u=step<2?0:step===2?unroll:1;
+  drawStrips(u);
+  if(step===1)drawCut(cut);   // 剪開提示只在第 2 頁出現，第 1 頁只問問題
+  if(step===2){
+    // 虛線保留到攤開完成：跟著右緣一起走，最後 25% 才淡出
+    const u=unroll, al=clamp((1-u)/0.25);
+    const lx=A.cx+A.rx+(A.right-A.cx-A.rx)*u;
+    if(al>0){
+      ctx.save();ctx.globalAlpha=al;
+      ctx.strokeStyle='#e8b04b';ctx.lineWidth=2;
+      ctx.setLineDash([7,7]);
+      ctx.beginPath();ctx.moveTo(lx,A.top);ctx.lineTo(lx,A.bottom);ctx.stroke();
+      ctx.setLineDash([]);ctx.restore();
+    }
+    // 細手扣住右緣向右拉（跟住攤開進度走）＋細箭頭指向右
+    if(u<1){
+      const gs=Math.min(W,H)<600?8:11;
+      drawGrip(lx,(A.top+A.bottom)/2,gs,'#e8b04b');
+      drawArrowIcon(lx,(A.top+A.bottom)/2-gs*3.4,gs,'#e8b04b','r');
+    }
+  }
+  if(step===2&&unroll<1){
+    const small=Math.min(W,H)<600;
+    text('拖曳把側面拉開 / Drag to unroll',W/2,A.top-48,small?11:15,'#e8b04b',700);
+  }
+  if(step>=3)drawCircles(step===3?a:1);
+  if(step>=4)drawAreaLabels(step===4?a:1);
+  if(step>=4)drawRedSeams(step===4?a:1);
+  if(step>=5)drawAreaFormula(step===5?a:1);
+  if(step<=1){
+    ctx.save();ctx.globalAlpha=step===0?1:clamp(1-a);
+    const small=Math.min(W,H)<600;
+    text('SURFACE AREA OF A CYLINDER',W/2,H*0.18,small?17:26,'#e8b04b',700,'center',4);
+    text(step===0?'側面剪開，會變成甚麼？ / What if we cut the curved side?'
+                  :'剪開後，側面可以攤平。 / Once cut, the side lies flat.',
+      W/2,H*0.18+(small?26:36),small?10:13,'#8fa6bf');
+    if(step===0)text('點畫面開始 / Tap to begin',
+      W/2,H*0.18+(small?46:60),small?10:13,'#e8b04b',700);
+    ctx.restore();
+  }
+}
+
+let renderCount=0;
+function render(){
+  renderCount++;
+  grid();
+  const a=ease(anim);
+  if(mode==='volume')drawVolume(idx,a);else drawArea(idx,a);
+}
+
+/* ---------- 事件 ---------- */
+/* 嵌入預覽對 button 的 click 常常不轉送，所以「所有」可點元素
+   都同時接 pointerdown 與 click；每個元素自己記時間避免同一次點兩下。 */
+function onTap(el,fn){
+  let ignoreNextClick=false;
+  el.addEventListener('pointerdown',e=>{
+    e.stopPropagation();            // 不論是否去重，都不能漏到上一層
+    ignoreNextClick=true;
+    setTimeout(()=>{ignoreNextClick=false;},500);
+    fn(e);
+  });
+  el.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(ignoreNextClick){ignoreNextClick=false;return;} // 只忽略配對的那次 click
+    fn(e);
+  });
+}
+const stageEl=document.getElementById('stage');
+/* 畫布：一般步驟仍是點一下前進；表面積第 1、2 步改為拖曳手勢
+   （輕點全由 canvas 的 pointerdown/up 判定，stage 層不再重複處理） */
+let drag=null, ignoreCanvasClick=false;
+function dragType(){return mode==='volume'?'stack':(idx===1?'cut':'unroll');}
+function dragVal(t){return t==='cut'?cut:t==='unroll'?unroll:stack;}
+function setDragVal(t,v){if(t==='cut')cut=v;else if(t==='unroll')unroll=v;else stack=v;}
+function dragDone(t){return dragVal(t)>=1;}
+/* 每種拖曳有自己的「里程碑」：跨過一段就發一聲，音高隨進度上升 */
+function milestone(t,v){
+  if(t==='cut')return Math.floor(v*8);
+  if(t==='unroll')return Math.floor(v*6);
+  return 1+Math.round(v*(V.N-1));
+}
+function dragMoveSound(t,v,m){
+  if(t==='cut')return ['slice',0.92+v*0.18];
+  if(t==='unroll')return ['slide',0.70+v*0.14];
+  return ['pop',0.92+(m/V.N)*0.22];
+}
+function dragDoneSound(t){
+  return t==='cut'?'snap':t==='unroll'?'correct':'level';
+}
+/* 手機上 click 常被瀏覽器手勢判定吃掉 → 輕點改由 pointerdown/up 自己判定 */
+let tapP=null;
+cv.addEventListener('pointerdown',e=>{
+  e.stopPropagation();
+  tapP={x:e.clientX,y:e.clientY,t:performance.now()};
+  if(!gated())return;
+  const t=dragType();
+  drag={type:t,x:e.clientX,y:e.clientY,val:dragVal(t),moved:false,
+        lastMile:milestone(t,dragVal(t))};
+  try{cv.setPointerCapture(e.pointerId);}catch(err){}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(Math.abs(dx)>3||Math.abs(dy)>3)drag.moved=true;
+  if(drag.type==='cut')cut=clamp(drag.val+dy/(A.bottom-A.top+40));
+  else if(drag.type==='unroll')unroll=clamp(drag.val+dx/(A.rw*0.6));
+  else stack=clamp(drag.val+(-dy)/((V.N-1)*V.sh));
+  const t=drag.type, v=dragVal(t), m=milestone(t,v);
+  if(m>drag.lastMile){
+    drag.lastMile=m;
+    const snd=dragMoveSound(t,v,m);
+    sfx(snd[0],snd[1]);
+  }
+  requestRender();
+  if(dragDone(t)){
+    drag=null;
+    ignoreCanvasClick=true;setTimeout(()=>{ignoreCanvasClick=false;},400);
+    sfx(dragDoneSound(t));
+    setTimeout(()=>advance(),300);
+  }
+});
+cv.addEventListener('pointerup',e=>{
+  if(drag){
+    const t=drag.type, moved=drag.moved;
+    drag=null;
+    ignoreCanvasClick=true;setTimeout(()=>{ignoreCanvasClick=false;},400);
+    if(!moved)setDragVal(t,1);   // 直接點＝完成這一步
+    requestRender();
+    sfx(dragDoneSound(t));
+    setTimeout(()=>advance(),300);
+    e.stopPropagation();
+    tapP=null;
+    return;
+  }
+  /* 輕點（非拖曳步驟）：短時間＋沒甚麼移動才算，避免拖曳結尾誤觸 */
+  if(tapP&&performance.now()-tapP.t<500&&
+     Math.abs(e.clientX-tapP.x)<12&&Math.abs(e.clientY-tapP.y)<12&&!gated()){
+    advance();
+  }
+  tapP=null;
+});
+cv.addEventListener('pointercancel',()=>{
+  /* 瀏覽器搶走手勢（通知列下拉等）：保留拖曳進度，不判完成 */
+  drag=null;tapP=null;
+});
+onTap(document.getElementById('next'),()=>advance());
+onTap(document.getElementById('prev'),()=>back());
+onTap(document.getElementById('sound'),()=>toggleSound());
+onTap(document.getElementById('tabV'),()=>setMode('volume'));
+onTap(document.getElementById('tabA'),()=>setMode('area'));
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();advance();}
+  else if(e.code==='ArrowRight'){e.preventDefault();advance();}
+  else if(e.code==='ArrowLeft'){e.preventDefault();back();}
+  else if(e.key.toLowerCase()==='m'){toggleSound();}
+});
+window.addEventListener('resize',()=>{layout();requestRender();});
+/* 手機網址列收合／螢幕旋轉時 visualViewport 才會變，resize 不一定觸發 */
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{layout();requestRender();});
+
+/* ---------- 初始化：一律停在第 1 步，不自動播放 ---------- */
+layout();
+preloadDecode();
+const qStep=Number(params.get('step'));
+if(qStep>=1&&qStep<=stepCount())idx=qStep-1;
+syncUI();render();
+
+/* 對外公開的小 API，方便嵌入時由外部控制 */
+window.cylinderDeck={next:advance,back:back,setMode:setMode,
+  state:function(){return {idx:idx,anim:anim,TRANS:TRANS,mode:mode,
+    cut:cut,unroll:unroll,stack:stack,renderCount:renderCount};},
+  sounds:function(){return SFX_LOG.slice();},
+  audioInfo:function(){return {realReady:realReady,realCount:Object.keys(REAL).length,
+    total:Object.keys(REAL_B64).length,hasActx:!!actx};},
+  clearSounds:function(){SFX_LOG.length=0;},
+  go:function(i,a=1){
+    idx=clamp(i,0,stepCount()-1);anim=clamp(a);animStart=null;
+    if(mode==='area'){
+      cut=idx>=2?1:0;
+      unroll=idx<2?0:(idx===2?a:1);
+    }else{
+      stack=idx<3?0:(idx===3?a:1);
+    }
+    syncUI();requestRender();
+  }};
+</script>
+</body>
+</html>
