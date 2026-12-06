@@ -28,6 +28,7 @@
     --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans GB", "Microsoft JhengHei", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: clip; }
   body {
     font-family: var(--font-sans); background: var(--color-main); color: var(--color-text);
     line-height: 1.75; margin: 0; padding: var(--space-10) var(--space-6);
@@ -35,10 +36,11 @@
   }
   .container { max-width: 900px; margin: 0 auto; }
   .site-header { margin-bottom: var(--space-10); }
-  h1 { font-size: var(--text-3xl); line-height: 1.3; font-weight: 800; color: var(--color-second); margin: 0 0 var(--space-2); }
+  h1 { font-size: var(--text-3xl); line-height: 1.3; font-weight: 800; color: var(--color-second); margin: 0 0 var(--space-2); max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
   .sub { font-size: var(--text-sm); color: var(--color-text-secondary); margin: 0; }
   .header-rule { width: 56px; height: 4px; background: var(--color-accent); border-radius: 2px; margin-top: var(--space-5); }
-  .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--space-5); align-items: start; }
+  .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: var(--space-5); align-items: start; min-width: 0; }
+  .category-grid > * { min-width: 0; }
   details.category {
     background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-xl);
     box-shadow: var(--shadow-sm); overflow: hidden;
@@ -46,9 +48,11 @@
   }
   details.category:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
   details.category[open] { grid-column: 1 / -1; box-shadow: var(--shadow-lg); transform: none; }
-  details.category > summary { cursor: pointer; list-style: none; padding: var(--space-8) var(--space-5); text-align: center; user-select: none; }
+  details.category > summary { cursor: pointer; list-style: none; padding: var(--space-8) var(--space-5); text-align: center; user-select: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); }
   details.category > summary::-webkit-details-marker { display: none; }
-  details.category[open] > summary { background: var(--color-soft); border-bottom: 3px solid var(--color-accent); padding: var(--space-5) var(--space-6); text-align: left; display: flex; align-items: center; gap: var(--space-4); }
+  details.category[open] > summary { background: var(--color-soft); padding: var(--space-5) var(--space-6); text-align: left; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-4); }
+  details.category > summary::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--color-accent); opacity: 0; pointer-events: none; transition: opacity var(--dur-panel) var(--ease-out); }
+  details.category[open] > summary::after { opacity: 1; }
   .cat-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--color-soft); color: var(--color-accent); border-radius: var(--radius-lg); font-size: 22px; flex: none; margin-bottom: var(--space-3); }
   details.category[open] .cat-icon { margin-bottom: 0; }
   .cat-name { display: block; font-weight: 700; font-size: var(--text-lg); line-height: 1.4; }
@@ -57,7 +61,7 @@
   details.category[open] .cat-arrow { margin-top: 0; margin-left: auto; }
   details.category[open] .cat-arrow::after { content: "收起 −"; }
   details.category:not([open]) .cat-arrow::after { content: "展開 +"; }
-  .category-body { padding: var(--space-6); }
+  .category-body { display: grid; }
   details.group { margin: 0 0 var(--space-4); border-left: 3px solid var(--color-border); padding-left: var(--space-4); }
   details.group[open] { border-left-color: var(--color-accent); }
   details.group > summary { cursor: pointer; font-weight: 700; font-size: var(--text-sm); color: var(--color-second); padding: var(--space-2) 0; list-style: none; user-select: none; }
@@ -71,7 +75,7 @@
   .item-title::after { content: "↗"; font-size: var(--text-sm); color: var(--color-accent); opacity: 0; transform: translate(-4px, 4px); transition: all 150ms var(--ease-out); }
   .item:hover .item-title::after { opacity: 1; transform: translate(0, 0); }
   .item-meta { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1); line-height: 1.6; }
-  .note { background: var(--color-soft); border-left: 4px solid var(--color-accent); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); font-size: var(--text-sm); color: var(--color-second); margin-top: var(--space-10); }
+  .note { background: var(--color-soft); border-left: 4px solid var(--color-accent); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); font-size: var(--text-sm); color: var(--color-second); text-align: left; width: 100%; max-width: 640px; margin: 0 auto; overflow-wrap: anywhere; }
   .footer-logo { display: block; width: 84px; height: auto; margin: 0 auto var(--space-3); opacity: .55; }
   .site-footer { margin-top: var(--space-10); padding-top: var(--space-6); border-top: 1px solid var(--color-border); font-size: var(--text-xs); color: var(--color-text-muted); text-align: center; }
   @media (max-width: 600px) {
@@ -79,11 +83,120 @@
     .category-grid { grid-template-columns: 1fr; }
     details.category > summary { padding: var(--space-6) var(--space-4); text-align: left; }
     .cat-icon { margin-bottom: 0; }
-    .cat-arrow { margin-left: auto; }
+    .cat-arrow { margin-left: 0; }
+  }
+  :root {
+    --dur-tap: 80ms;
+    --dur-hover: 100ms;
+    --dur-panel: 951ms;
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  details.category,
+  .item {
+    transition:
+      transform var(--dur-hover) var(--ease-out),
+      box-shadow var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out),
+      background-color var(--dur-hover) var(--ease-out);
+  }
+
+  details.category:hover:not([open]) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  details.category > summary:active {
+    transform: scale(.99);
+    transition-duration: var(--dur-tap);
+  }
+
+  .item:hover {
+    transform: translateX(3px);
+  }
+
+  .item:active {
+    transform: translateX(2px) scale(.985);
+    transition-duration: var(--dur-tap);
+  }
+
+  /* 展開時不跨欄，避免其他卡片瞬間重排 */
+  details.category[open] { grid-column: auto; }
+
+  /* 純 CSS grid 動畫：0fr → 1fr，不靠 JS 量度，無中轉狀態 */
+  details.category > .category-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+    transition:
+      grid-template-rows var(--dur-panel) var(--ease-emphasis),
+      opacity var(--dur-panel) var(--ease-out),
+      visibility 0s linear var(--dur-panel);
+  }
+  details.category[open] > .category-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      grid-template-rows var(--dur-panel) var(--ease-emphasis),
+      opacity var(--dur-panel) var(--ease-out),
+      visibility 0s;
+  }
+  .category-inner { min-height: 0; overflow: hidden; }
+  .category-pad { padding: var(--space-6); }
+
+  details.category > summary {
+    transition:
+      padding var(--dur-panel) var(--ease-emphasis),
+      background-color var(--dur-panel) var(--ease-out);
+  }
+  .cat-icon, .cat-arrow {
+    transition: margin var(--dur-panel) var(--ease-emphasis);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* ---- 入場：手寫感 logo，約 1.2 秒 ---- */
+  .intro {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--color-main);
+    animation: intro-out 288ms var(--ease-out) 792ms forwards;
+  }
+  .intro-mark {
+    position: relative; display: block; width: min(360px, 62vw);
+    clip-path: inset(0 100% 0 0);
+    animation: intro-write 630ms var(--ease-emphasis) 54ms forwards;
+  }
+  .intro-mark img { display: block; width: 100%; height: auto; }
+  .intro-mark::after {
+    content: ""; position: absolute; top: 8%; bottom: 8%; left: 0; width: 2px;
+    background: var(--color-accent);
+    animation: intro-pen 630ms var(--ease-emphasis) 54ms forwards;
+  }
+  @keyframes intro-write { to { clip-path: inset(0 0 0 0); } }
+  @keyframes intro-pen { from { left: 0; opacity: 1; } to { left: 100%; opacity: 0; } }
+  @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: .01ms !important;
+    }
   }
 </style>
 </head>
 <body>
+<div class="intro" aria-hidden="true"><div class="intro-mark"><img src="logo-transparent.png" alt=""></div></div>
 <div class="container">
   <header class="site-header">
     <h1>自編筆記、小測與互動遊戲</h1>
@@ -98,7 +211,7 @@
         <span><span class="cat-name">筆記</span><span class="cat-count">11 份 Concept · 中三至中六</span></span>
         <span class="cat-arrow"></span>
       </summary>
-      <div class="category-body">
+      <div class="category-body"><div class="category-inner"><div class="category-pad">
         <details class="group"><summary>中三 (F.3)</summary><div class="items">
           <a class="item" href="f3/mensuration_logo-concept.pdf" target="_blank"><div class="item-title">Mensuration 求積法</div><div class="item-meta">Volume &amp; Surface Area · Concept · PDF</div></a>
         </div></details>
@@ -118,7 +231,7 @@
           <a class="item" href="f6/asgs1-concept.pdf" target="_blank"><div class="item-title">ASGS 1 等差數列</div><div class="item-meta">等差數列、求和 · Concept · PDF</div></a>
           <a class="item" href="f6/asgs2-concept.pdf" target="_blank"><div class="item-title">ASGS 2 等比數列</div><div class="item-meta">等比數列、無限級數 · Concept · PDF</div></a>
         </div></details>
-      </div>
+      </div></div></div>
     </details>
 
     <details class="category">
@@ -127,10 +240,10 @@
         <span><span class="cat-name">遊戲</span><span class="cat-count">2 個互動遊戲</span></span>
         <span class="cat-arrow"></span>
       </summary>
-      <div class="category-body"><div class="items">
+      <div class="category-body"><div class="category-inner"><div class="category-pad"><div class="items">
         <a class="item" href="Game/equation-duel.html" target="_blank"><div class="item-title">方程對決 · Equation Duel（中文）</div><div class="item-meta">中一數學 · 30 題搶答遊戲 · 雙人對戰</div></a>
         <a class="item" href="Game/equation-duel-en.html" target="_blank"><div class="item-title">Equation Duel (English)</div><div class="item-meta">Linear Equations · 30 Questions · Two-player Quiz Game</div></a>
-      </div></div>
+      </div></div></div></div>
     </details>
 
     <details class="category">
@@ -139,31 +252,44 @@
         <span><span class="cat-name">小測</span><span class="cat-count">3 份 Quiz</span></span>
         <span class="cat-arrow"></span>
       </summary>
-      <div class="category-body"><div class="items">
+      <div class="category-body"><div class="category-inner"><div class="category-pad"><div class="items">
         <a class="item" href="quiz/ASGS/ASGS_Hins_.pdf" target="_blank"><div class="item-title">ASGS 等差等比數列</div><div class="item-meta">Quiz · PDF</div></a>
         <a class="item" href="quiz/Mensuration/Mensuration__Hins_.pdf" target="_blank"><div class="item-title">Mensuration 求積法</div><div class="item-meta">Quiz · PDF</div></a>
         <a class="item" href="quiz/Polynomials/Polynomials__Hins_.pdf" target="_blank"><div class="item-title">Polynomials 多項式</div><div class="item-meta">Quiz · PDF</div></a>
-      </div></div>
+      </div></div></div></div>
     </details>
 
     <details class="category">
       <summary>
         <span class="cat-icon">◈</span>
-        <span><span class="cat-name">互動教具</span><span class="cat-count">1 個 3D 演示</span></span>
+        <span><span class="cat-name">互動教具</span><span class="cat-count">2 個 3D 演示</span></span>
         <span class="cat-arrow"></span>
       </summary>
-      <div class="category-body"><div class="items">
+      <div class="category-body"><div class="category-inner"><div class="category-pad"><div class="items">
         <a class="item" href="Interactive tools/Cylinder.html" target="_blank"><div class="item-title">圓柱拆解 · 體積與表面積</div><div class="item-meta">3D 互動教具 · 中三至中六 · Mensuration</div></a>
-      </div></div>
+        <a class="item" href="Interactive tools/Pyramid.html" target="_blank"><div class="item-title">角錐拆解 · 點解體積係 1/3</div><div class="item-meta">3D 互動教具 · 中三至中六 · Mensuration</div></a>
+      </div></div></div></div>
     </details>
 
   </main>
 
-  <div class="note">本頁只公開 Concept 部分、自編小測、遊戲和互動教具。Exercise 和答案不作公開。</div>
   <footer class="site-footer">
+    <div class="note">本頁只公開 Concept 部分、自編小測、遊戲和互動教具。Exercise 和答案不作公開。</div>
     <img class="footer-logo" src="logo-transparent.png" alt="數尖 MATH GYM">
     Math Gym · 自編教材
   </footer>
 </div>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var intro = document.querySelector('.intro');
+  if (intro) {
+    var clearIntro = function () { intro.remove(); };
+    if (reduce.matches) clearIntro();
+    else setTimeout(clearIntro, 1125);
+  }
+})();
+</script>
 </body>
 </html>
