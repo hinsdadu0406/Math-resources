@@ -213,11 +213,15 @@ const ease=x=>1-Math.pow(1-clamp(x),3);
 const fade=(a,at=0)=>clamp((a-at)/(1-at||1));
 
 function layout(){
-  DPR=Math.min(2,window.devicePixelRatio||1);
-  /* 用 canvas 實際顯示尺寸，不用 window.inner*：兩者不一致時會拉伸變形 */
-  W=Math.max(1,Math.round(cv.clientWidth||window.innerWidth));
-  H=Math.max(1,Math.round(cv.clientHeight||window.innerHeight));
-  cv.width=W*DPR;cv.height=H*DPR;
+  /* 同 Pyramid 一致：用 stage 嘅 getBoundingClientRect 量實際 CSS 尺寸，
+     再寫死 canvas style，避免部分手機 dvh／canvas 100% 唔同步令畫面拉扁。 */
+  const box=document.getElementById('stage').getBoundingClientRect();
+  W=Math.max(1,Math.round(box.width||window.innerWidth));
+  H=Math.max(1,Math.round(box.height||window.innerHeight));
+  DPR=Math.min(3,Math.max(1,window.devicePixelRatio||1));
+  cv.style.width=W+'px';
+  cv.style.height=H+'px';
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const p=W/H<1;
   /* 半徑同時受闊度同高度約束：矮畫面（橫放手機）都容得落上面標題＋下面兩行標籤 */
@@ -243,9 +247,16 @@ function layout(){
 let V={},A={};
 
 function text(str,x,y,size,color,weight=500,align='center',space=0){
-  ctx.save();ctx.textAlign=align;ctx.textBaseline='middle';
-  ctx.fillStyle=color;
-  ctx.font=`${weight} ${size}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  /* 窄螢幕自動縮字，長標題唔會被切 */
+  let s=size;
+  ctx.save();ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;
+  const fontOf=px=>`${weight} ${px}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  for(;s>7;s--){
+    ctx.font=fontOf(s);
+    if('letterSpacing' in ctx)ctx.letterSpacing=space+'px';
+    if(ctx.measureText(String(str)).width<=W-16)break;
+  }
+  ctx.font=fontOf(s);
   if('letterSpacing' in ctx)ctx.letterSpacing=space+'px';
   ctx.fillText(str,x,y);ctx.restore();
 }
@@ -977,8 +988,14 @@ window.addEventListener('keydown',e=>{
   else if(e.key.toLowerCase()==='m'){toggleSound();}
 });
 window.addEventListener('resize',()=>{layout();requestRender();});
+window.addEventListener('orientationchange',()=>{setTimeout(()=>{layout();requestRender();},120);});
+window.addEventListener('pageshow',()=>{requestAnimationFrame(()=>{layout();requestRender();});});
 /* 手機網址列收合／螢幕旋轉時 visualViewport 才會變，resize 不一定觸發 */
 if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{layout();requestRender();});
+if(window.ResizeObserver){
+  new ResizeObserver(()=>{layout();requestRender();}).observe(document.getElementById('stage'));
+}
+requestAnimationFrame(()=>{layout();requestRender();});
 
 /* ---------- 初始化：一律停在第 1 步，不自動播放 ---------- */
 layout();
