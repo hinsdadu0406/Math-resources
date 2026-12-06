@@ -221,11 +221,16 @@ const PAGE_CY=[0.56,0.52,0.52,0.55,0.58,0.56,0.55,0.62,0.60];
 const LAND_CY=[0.56,0.55,0.55,0.54,0.56,0.54,0.55,0.54,0.56];
 function camFor(i){const c=PAGE_CAM[i]||PAGE_CAM[0];yaw=c.yaw;pitch=c.pitch;}
 function layout(){
-  DPR=Math.min(2,window.devicePixelRatio||1);
-  /* 用 canvas 實際顯示尺寸，唔用 window.inner*：兩者不一致時會拉伸變形 */
-  W=Math.max(1,Math.round(cv.clientWidth||window.innerWidth));
-  H=Math.max(1,Math.round(cv.clientHeight||window.innerHeight));
-  cv.width=W*DPR;cv.height=H*DPR;
+  /* 關鍵：用 stage 嘅 getBoundingClientRect 量實際 CSS 尺寸，再「寫死」canvas style。
+     部分手機瀏覽器（尤其 Safari / 內置瀏覽器）dvh 同 canvas 100% 唔同步，
+     clientWidth/Height 可能過期或唔係整數，會令 backing store 同 CSS 比例唔一致 → 畫面被拉扁。 */
+  const box=document.getElementById('stage').getBoundingClientRect();
+  W=Math.max(1,Math.round(box.width||window.innerWidth));
+  H=Math.max(1,Math.round(box.height||window.innerHeight));
+  DPR=Math.min(3,Math.max(1,window.devicePixelRatio||1));
+  cv.style.width=W+'px';
+  cv.style.height=H+'px';
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const small=Math.min(W,H)<600, land=H<520;
   /* 基準縮放（單件模型約 1.6 世界單位闊）；每頁再乘 PAGE_SC */
@@ -237,9 +242,16 @@ function layout(){
 }
 
 function text(str,x,y,size,color,weight=500,align='center',space=0){
-  ctx.save();ctx.textAlign=align;ctx.textBaseline='middle';
-  ctx.fillStyle=color;
-  ctx.font=`${weight} ${size}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  /* 窄螢幕自動縮字：避免長標題被兩邊切掉（女朋友電話嗰種情況） */
+  let s=size;
+  ctx.save();ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;
+  const fontOf=px=>`${weight} ${px}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  for(;s>7;s--){
+    ctx.font=fontOf(s);
+    if('letterSpacing' in ctx)ctx.letterSpacing=space+'px';
+    if(ctx.measureText(String(str)).width<=W-16)break;
+  }
+  ctx.font=fontOf(s);
   if('letterSpacing' in ctx)ctx.letterSpacing=space+'px';
   ctx.fillText(str,x,y);ctx.restore();
 }
@@ -1072,15 +1084,8 @@ function drawScene(step,a){
     setFocus(0.5,0.5,0.5);
     addPiece([[0,0,0],[1,0,0],[1,1,0],[0,1,0]],[0.5,0.5,1],COL_TEAL,0.95,[0,0,0],0);
     drawFaces();
-    if(!land)drawStandards(1.10,fade(a,0.3)*0.9);   // 橫屏空間唔夠，避免 h 尺撞公式
-    ctx.save();ctx.globalAlpha=fade(a,0.3);
-    line3([0,0,0],[1,0,0],'rgba(232,176,75,.9)',2);
-    line3([0,0,0],[0,1,0],'rgba(232,176,75,.9)',2);
-    const pm=P3(0.5,0,0);
-    text('a',pm.sx,pm.sy+14,small?14:17,'#e8b04b',700);
-    const pn=P3(0,0.5,0);
-    text('a',pn.sx-16,pn.sy,small?14:17,'#e8b04b',700,'right');
-    ctx.restore();
+    /* h 同 a 標示：完全照第一頁 drawBaseLabels（內部虛線高＋兩條底邊） */
+    drawBaseLabels(1);
     const f1=small?14:19,f2=small?22:34,f3=small?32:56;
     const topA=Math.max(H*0.13,72), gap=small?3:5;
     const y1=topA+f1/2;
@@ -1092,6 +1097,12 @@ function drawScene(step,a){
               :'底面積 / base area × 高 / height = a² × h × 1/3',W/2,y2,f2,'#8fa6bf',600,'center',1);
     text('V = 1/3 × a² × h',W/2,y3,f3,'#e8b04b',700,'center',2);
     ctx.restore();
+    /* 旋轉提示同第一頁一模一樣 */
+    const footY=footYFor(PAGE_CAM[step].yaw);
+    const tapY=Math.min(H*(land?0.86:0.84),footY+(small?24:30));
+    const cux=Math.max(small?84:120,P.cx-P.s*1.02),cuy=tapY-(small?28:34);
+    drawRotateIcon(cux,cuy,small?24:30,'#e8b04b');
+    text('左右拖，轉視角 / Drag to rotate',cux,cuy+(small?20:24),small?9:11,'#8fa6bf');
   }
 }
 let renderCount=0;
@@ -1287,7 +1298,15 @@ window.addEventListener('keydown',e=>{
   else if(e.key.toLowerCase()==='m'){toggleSound();}
 });
 window.addEventListener('resize',()=>{layout();requestRender();});
+window.addEventListener('orientationchange',()=>{setTimeout(()=>{layout();requestRender();},120);});
+window.addEventListener('pageshow',()=>{requestAnimationFrame(()=>{layout();requestRender();});});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{layout();requestRender();});
+/* 最穩陣：直接觀察 stage 尺寸，toolbar 收合／字體縮放都會觸發 */
+if(window.ResizeObserver){
+  new ResizeObserver(()=>{layout();requestRender();}).observe(document.getElementById('stage'));
+}
+/* 首幀後再量一次，避開初始 layout 未定形 */
+requestAnimationFrame(()=>{layout();requestRender();});
 
 /* ---------- 初始化：一律停喺第 1 步，唔自動播放 ---------- */
 layout();
