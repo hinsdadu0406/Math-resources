@@ -269,6 +269,8 @@ const params=new URLSearchParams(location.search);
 let mode=params.get('mode')==='area'?'area':'volume';
 let idx=0, anim=1, animStart=null, raf=null;
 let cut=0, unroll=0, stack=0;   // 拖曳進度 0..1
+let tilt=1, tiltStart=null;     // 體積：1=正圓(平面) → 0=透視橢圓(圓柱底)
+const TILT_MS=520;
 let TRANS=420; // ms，可按步驟調整
 function gated(){
   if(mode==='area')return idx===1||idx===2;
@@ -289,7 +291,7 @@ function stepCount(){return MODES[mode].steps.length;}
    嵌入預覽 / 背景分頁會節流 rAF，只靠它會出現「按了要再按一下才換畫面」。 */
 function requestRender(){
   render();
-  if(animStart!==null && !raf)raf=requestAnimationFrame(frame);
+  if((animStart!==null||tiltStart!==null) && !raf)raf=requestAnimationFrame(frame);
 }
 function frame(now){
   raf=null;
@@ -298,8 +300,13 @@ function frame(now){
     anim=p;
     if(p>=1)animStart=null;
   }
+  if(tiltStart!==null){
+    const p=clamp((now-tiltStart)/TILT_MS);
+    tilt=1-ease(p);
+    if(p>=1)tiltStart=null;
+  }
   render();
-  if(animStart!==null && !raf)raf=requestAnimationFrame(frame);
+  if((animStart!==null||tiltStart!==null) && !raf)raf=requestAnimationFrame(frame);
 }
 function syncUI(){
   const n=stepCount();
@@ -321,7 +328,9 @@ function syncUI(){
   for(let i=0;i<n;i++){
     const b=document.createElement('button');
     b.type='button';b.className='dot'+(i===idx?' on':'');
-    onTap(b,()=>{sfx('select');idx=i;anim=1;animStart=null;syncUI();requestRender();});
+    onTap(b,()=>{sfx('select');idx=i;anim=1;animStart=null;
+      if(mode==='volume'){tilt=idx<=2?1:0;tiltStart=null;}
+      syncUI();requestRender();});
     dots.appendChild(b);
   }
 }
@@ -329,7 +338,7 @@ function setMode(m){
   if(m===mode)return;
   sfx('select');
   mode=m;idx=0;anim=1;animStart=null;
-  cut=0;unroll=0;stack=0;
+  cut=0;unroll=0;stack=0;tilt=1;tiltStart=null;
   history.replaceState(null,'',location.pathname+'?mode='+m);
   syncUI();requestRender();
 }
@@ -360,6 +369,11 @@ function advance(){
     if(idx===3){cut=1;unroll=1;}
   }
   if(mode==='volume'&&idx===0)stack=0;
+  // 體積：正圓 → 透視橢圓（躺平為圓柱底）的過渡
+  if(mode==='volume'){
+    if(going===3){tiltStart=performance.now();}   // 進入疊高，圓開始躺平
+    else if(going<=2){tilt=1;tiltStart=null;}      // 回到正圓
+  }
   syncUI();requestRender();
 }
 function back(){
@@ -372,6 +386,11 @@ function back(){
     if(idx===1){unroll=0;}
   }
   if(mode==='volume'&&idx===0)stack=0;
+  // 體積：回退時同步正圓／橢圓狀態
+  if(mode==='volume'){
+    if(idx<=2){tilt=1;tiltStart=null;}
+    else if(idx===3){tilt=0;tiltStart=null;}
+  }
   if(gated()){
     anim=1;animStart=null;             // 回到拖曳頁，等使用者再拖一次
     if(mode==='volume'&&idx===3)stack=0;
@@ -385,6 +404,8 @@ function back(){
 /* ---------- 體積模式 ---------- */
 function drawVolume(step,a){
   const small=Math.min(W,H)<600;
+  // 圓的垂直半徑：正圓(tilt=1)→透視橢圓(tilt=0)，老師建議「一開始是正圓，第三步才變成地上圓柱底」
+  const ryNow=V.rx*(0.30+0.70*tilt);
   // 標題（前三步顯示，之後淡出）
   const ta=step<=1?1:step===2?clamp(1-a):0;
   if(ta>0){
@@ -411,15 +432,15 @@ function drawVolume(step,a){
   }
   for(let i=0;i<count;i++){
     const y=V.CY-i*V.sh,top=i===count-1;
-    ellipse(W/2,y,V.rx,V.ry,
+    ellipse(W/2,y,V.rx,ryNow,
       top?'rgba(74,168,168,0.30)':'rgba(74,168,168,0.055)',
       top?'rgba(140,225,225,0.95)':'rgba(120,205,205,0.30)',top?2:1);
   }
   ctx.restore();
 
-  // 半徑：從圓心畫到圓周邊緣（此頁只有 r）
-  if(step===1){
-    const t=fade(a,.35);ctx.save();ctx.globalAlpha=t;
+  // 半徑：從圓心畫到圓周邊緣，第 1、2 步一直展示（正圓上）
+  if(step>=1&&step<=2){
+    const t=step===1?fade(a,.35):1;ctx.save();ctx.globalAlpha=t;
     ctx.strokeStyle='#e8b04b';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(W/2,V.CY);ctx.lineTo(W/2+V.rx,V.CY);ctx.stroke();
     ctx.fillStyle='#e8b04b';
@@ -427,23 +448,23 @@ function drawVolume(step,a){
     text('r',W/2+V.rx*.5,V.CY-12,small?15:18,'#e8b04b',700,'center');
     ctx.restore();
   }
-  // 下一頁：πr² 才放進圓內
+  // 下一頁：πr² 才放進圓內（r 仍保留）
   if(step===2){
     ctx.save();ctx.globalAlpha=fade(a,.2);
     text('πr²',W/2,V.CY,small?19:23,'#e8edf2',700);
-    text('底面積 / Base area = πr²',W/2,V.CY+V.ry+34,small?14:19,'#e8b04b',700);
-    text('一片的面積 / Area of one slice',W/2,V.CY+V.ry+58,small?9:12,'#8fa6bf');
+    text('底面積 / Base area = πr²',W/2,V.CY+ryNow+34,small?14:19,'#e8b04b',700);
+    text('一片的面積 / Area of one slice',W/2,V.CY+ryNow+58,small?9:12,'#8fa6bf');
     ctx.restore();
   }
   if(step===3){
     if(stack<1){
       const tTop=V.CY-(V.N-1)*V.sh;
       text('按住往上拖，把圓疊高 / Drag up to stack',
-        W/2,tTop-V.ry-40,small?11:15,'#e8b04b',700);
-      // 細爪懸停喺頂盤上方（cue，唔接觸盤面）＋側邊細箭頭向上
-      const curTopY=V.CY-(count-1)*V.sh, gs=small?8:11;
+        W/2,tTop-ryNow-44,small?11:15,'#e8b04b',700);
+      // 細爪懸停喺頂盤上方（cue，唔接觸盤面）＋側邊箭頭向上（老師建議加大引導）
+      const curTopY=V.CY-(count-1)*V.sh, gs=small?15:20;
       drawClawIcon(W/2,curTopY,gs,'#e8b04b');
-      drawArrowIcon(W/2+gs*3.4,curTopY-V.ry-gs*1.6,gs,'#e8b04b','u');
+      drawArrowIcon(W/2+gs*3.2,curTopY-ryNow-gs*2.2,gs*1.4,'#e8b04b','u');
     }
   }
   // 高
@@ -865,6 +886,7 @@ window.cylinderDeck={next:advance,back:back,setMode:setMode,
       unroll=idx<2?0:(idx===2?a:1);
     }else{
       stack=idx<3?0:(idx===3?a:1);
+      tilt=idx<=2?1:0;tiltStart=null;
     }
     syncUI();requestRender();
   }};
