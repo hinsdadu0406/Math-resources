@@ -28,6 +28,7 @@ html,body{height:100%;overflow:hidden;background:#0d1526;font-family:"Noto Sans 
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #ctl{display:flex;align-items:center;gap:14px;padding:10px 16px 14px;background:#101b30;border-top:1px solid #1c2a45}
 #tries{font-size:13px;color:#8fa6bf;white-space:nowrap}
+#negb{background:#101b30;color:#e8b04b;border:1px solid #e8b04b;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
 #gob{margin-left:auto;background:#e8b04b;color:#0d1526;border:none;border-radius:8px;padding:9px 26px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
 #gob:disabled{opacity:.45;cursor:default}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:rgba(13,21,38,.92);border:1px solid #2a3a55;border-radius:10px;padding:8px 16px;font-size:13px;color:#e8edf2;max-width:92%;text-align:center;pointer-events:none;transition:opacity .3s;opacity:0}
@@ -90,6 +91,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   </div>
   <div id="ctl">
     <span id="tries">試滑 0 / 3</span>
+    <button id="negb" title="切換正負號 / toggle sign">± 負號</button>
     <button id="gob">滑行 ▶</button>
   </div>
 </div>
@@ -263,7 +265,7 @@ const eq=document.getElementById('eq'),lvb=document.getElementById('lvb'),
       gob=document.getElementById('gob'),hint=document.getElementById('hint'),
       tries=document.getElementById('tries'),panel=document.getElementById('panel'),
       nextb=document.getElementById('nextb'),tabs=document.getElementById('tabs');
-let inp=[];   // 當前關卡嘅輸入框
+let inp=[],activeInp=null;   // 當前關卡嘅輸入框；最後 focus 嗰個（畀 ± 掣用）
 
 /* ---------- 音效：hins-game 驗證過嘅合成引擎 ---------- */
 var SR=44100,RAW={},BUF={},actx=null,master=null,muted=false;
@@ -296,6 +298,13 @@ var bgmA=null,BGM_SRC='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2Zj
 function startBgm(){if(bgmA)return;
   bgmA=new Audio(BGM_SRC);bgmA.loop=true;bgmA.volume=0.03;
   var p=bgmA.play();if(p&&p.catch)p.catch(function(){});}
+function stopBgm(){if(bgmA){bgmA.pause();bgmA.removeAttribute('src');bgmA.load();bgmA=null;}}
+/* 離開頁面一定要停 BGM：切背景／關 tab／關瀏覽器／重新載入都要停，唔好繼續嘈 */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){if(bgmA)bgmA.pause();}
+  else if(bgmA&&!muted)bgmA.play().catch(function(){});});
+window.addEventListener('pagehide',stopBgm);
+window.addEventListener('beforeunload',stopBgm);
 function play(name){if(!actx||muted||!BUF[name])return;
   var s=actx.createBufferSource();s.buffer=BUF[name];s.connect(master);s.start();}
 document.getElementById('mute').addEventListener('click',function(){muted=!muted;
@@ -426,11 +435,14 @@ function loadLevel(i){
     html+=p;
     if(j<l.inputs.length){
       var cfg=l.inputs[j];
-      html+='<input id="cs'+j+'" type="number" inputmode="decimal" step="'+cfg.step+'" min="'+cfg.min+'" max="'+cfg.max+'" autocomplete="off">';
+      html+='<input id="cs'+j+'" type="text" inputmode="decimal" autocomplete="off" placeholder="?">';
     }});
   eq.innerHTML=html;
   inp=l.inputs.map((c,j)=>document.getElementById('cs'+j));
   inp.forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter')gob.click();});});
+  /* 手機鍵盤無負號：記錄最後輸入嘅框，撳 ± 就切換佢嘅正負 */
+  inp.forEach(function(el){el.addEventListener('focus',function(){activeInp=el;});});
+  activeInp=inp[0];
   tries.textContent='試滑 0 / '+l.tries;
   gob.disabled=false;gob.textContent='滑行 ▶';
   panel.classList.remove('show');
@@ -491,6 +503,20 @@ gob.addEventListener('click',function(){
     }
     draw();
   })(performance.now());
+});
+/* ± 負號掣：手機鍵盤冇負號，手動切換目前輸入框嘅正負 */
+var negb=document.getElementById('negb');
+negb.addEventListener('mousedown',function(e){e.preventDefault();});   /* 唔畀按鈕搶 focus，鍵盤唔收起 */
+negb.addEventListener('click',function(){
+  var el=activeInp&&inp.indexOf(activeInp)>=0?activeInp:inp[0];
+  if(!el||el.disabled)return;
+  play('tap');
+  var raw=el.value.trim();
+  if(raw==='')el.value='-';
+  else if(raw==='-')el.value='';
+  else if(raw.charAt(0)==='-')el.value=raw.slice(1);
+  else el.value='-'+raw;
+  el.focus();
 });
 document.getElementById('again').addEventListener('click',function(){play('tap');loadLevel(lvIdx);});
 nextb.addEventListener('click',function(){if(!nextb.disabled){play('tap');loadLevel(Math.min(lvIdx+1,LEVELS.length-1));}});
