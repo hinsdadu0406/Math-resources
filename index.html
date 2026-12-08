@@ -489,7 +489,10 @@
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) pause();
-    else play();
+    else {
+      draw((performance.now() - start) / 1000);
+      play();
+    }
   });
 
   if (reduced) draw(9.7);
