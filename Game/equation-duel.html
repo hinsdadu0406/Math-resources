@@ -198,17 +198,20 @@ body{
   .hpbar{height:11px}
 }
 #vfxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;border-radius:18px}
+.ov-lang{position:absolute;top:12px;right:12px;z-index:6}
+@media(max-width:680px){.ov-lang{top:8px;right:8px}}
 </style>
 </head>
 <body>
 <div id="app">
 
   <div class="topbar">
-    <div class="logo">方程對決 <small>Equation Duel · 中一數學搶答對戰</small></div>
+    <div class="logo"><span id="logoTitle">方程對決</span> <small id="logoSub">Equation Duel · 中一數學搶答對戰</small></div>
     <div class="top-right">
       <div class="progress"><span class="round-label" id="roundLabel">第 1 / 30 題</span><span class="dots" id="dots"></span></div>
       <button class="sound-btn" id="soundBtn" onclick="toggleSound()">音效：開</button>
       <button class="sound-btn" id="bgmBtn" onclick="toggleBGM()">BGM：開</button>
+      <button class="sound-btn" id="langBtn" onclick="toggleLang()" title="Switch to English">EN</button>
     </div>
   </div>
 
@@ -216,7 +219,7 @@ body{
     <canvas id="vfxCanvas"></canvas>
     <div class="side left">
       <div class="hpwrap">
-        <div class="hplabel"><span>藍方戰士</span><span>HP <b id="lNum">100</b></span></div>
+        <div class="hplabel"><span id="lName">藍方戰士</span><span>HP <b id="lNum">100</b></span></div>
         <div class="hpbar"><div class="hpfill" id="lFill"></div></div>
       </div>
       <div class="fighter-anim left" id="lAnim">
@@ -246,7 +249,7 @@ body{
           <circle cx="98" cy="72" r="10" fill="#2563eb" stroke="#0f172a" stroke-width="2"/>
         </svg>
       </div>
-      <div class="fighter-name">左方 · 藍隊</div>
+      <div class="fighter-name" id="lTeam">左方 · 藍隊</div>
     </div>
 
     <div class="question-card">
@@ -258,7 +261,7 @@ body{
 
     <div class="side right">
       <div class="hpwrap">
-        <div class="hplabel"><span>紅方戰士</span><span>HP <b id="rNum">100</b></span></div>
+        <div class="hplabel"><span id="rName">紅方戰士</span><span>HP <b id="rNum">100</b></span></div>
         <div class="hpbar"><div class="hpfill" id="rFill"></div></div>
       </div>
       <div class="fighter-anim right" id="rAnim">
@@ -288,27 +291,27 @@ body{
           <circle cx="98" cy="72" r="10" fill="#dc2626" stroke="#0f172a" stroke-width="2"/>
         </svg>
       </div>
-      <div class="fighter-name">右方 · 紅隊</div>
+      <div class="fighter-name" id="rTeam">右方 · 紅隊</div>
     </div>
   </div>
 
   <div class="answer-area">
     <div class="panel left" id="lPanel">
-      <div class="panel-title">左方答題區（鍵盤 A S D F）</div>
+      <div class="panel-title" id="lPanelTitle">左方答題區（鍵盤 A S D F）</div>
       <div class="opts" id="leftOpts"></div>
     </div>
     <div class="mid-status">
-      <div class="score-cap">答對題數</div>
+      <div class="score-cap" id="scoreCap">答對題數</div>
       <div class="score"><span class="l" id="scoreL">0</span><span class="sep">:</span><span class="r" id="scoreR">0</span></div>
       <div class="status-msg" id="status">準備開始</div>
     </div>
     <div class="panel right" id="rPanel">
-      <div class="panel-title">右方答題區（鍵盤 J K L ;）</div>
+      <div class="panel-title" id="rPanelTitle">右方答題區（鍵盤 J K L ;）</div>
       <div class="opts" id="rightOpts"></div>
     </div>
   </div>
 
-  <div class="overlay" id="overlay"><div class="card" id="overlayContent"></div></div>
+  <div class="overlay" id="overlay"><button class="sound-btn ov-lang" id="ovLang" onclick="toggleLang()" title="Switch to English">EN</button><div class="card" id="overlayContent"></div></div>
 </div>
 
 <script>/* 00GameDevs 霜晶飛矢 VFX + Three.js 0.187.0 — MIT，授權宣告保留在打包檔內 */
@@ -9836,6 +9839,79 @@ if(vRelicGroundY<0.)discard;`)},it.customProgramCacheKey=()=>"sacred-relic-custo
 
 </script>
 <script>
+/* ---------- 語言：zh（繁中）／en。決定次序：?lang= → 上次選擇（localStorage）→ 繁中 ---------- */
+const I18N={
+ zh:{
+  title:'方程對決 · Equation Duel',
+  logo:'方程對決', logoSub:'Equation Duel · 中一數學搶答對戰',
+  round:(i,t)=>`第 ${i} / ${t} 題`,
+  qBadge:(i,lv)=>`第 ${i} 題　·　LV.${lv} ${'★'.repeat(lv)}`,
+  sfxOn:'音效：開', sfxOff:'音效：關',
+  bgmOn:'BGM：開', bgmOff:'BGM：關',
+  blueName:'藍方戰士', redName:'紅方戰士',
+  blueTeam:'左方 · 藍隊', redTeam:'右方 · 紅隊',
+  qHint:'選出正確答案，先答對者出招！',
+  leftPanel:'左方答題區（鍵盤 A S D F）', rightPanel:'右方答題區（鍵盤 J K L ;）',
+  scoreCap:'答對題數', ready:'準備開始',
+  go:'搶答開始！',
+  wrongLock:side=>(side==='L'?'藍方':'紅方')+'答錯，鎖定 1 秒！',
+  hit:(side,dmg)=>(side==='L'?'藍方':'紅方')+`答對！造成 ${dmg} 點傷害`,
+  timeUp:'時間到！換下一題',
+  draw:'平局！', blueWins:'★ 藍方勝利！', redWins:'★ 紅方勝利！',
+  finalSub:'最終對決結果',
+  statCorrect:'答對', statHp:'剩餘血量', statQ:'題目',
+  playAgain:'再來一局',
+  startTitle:'方程對決', startSub:'Equation Duel · 中一數學搶答對戰',
+  rules:[
+    '▸ <b>玩法</b>：兩位同學各選一邊，看到方程後<b>搶快</b>選出正確答案。',
+    '▸ <b>答對</b>：你的戰士立即出招扣對方血量；<b>答錯</b>：鎖定 1 秒，對手可趁機搶答。',
+    '▸ <b>左方按鍵</b>：A S D F　｜　<b>右方按鍵</b>：J K L ;（也可直接點按鈕）',
+    '▸ <b>難度</b>：30 題由 LV.1 一步乘除，遞增至 LV.5 分數／小數混合方程，越後期傷害越高。',
+    '▸ <b>勝負</b>：先把對方血量打至 0 的一方勝出。'
+  ],
+  startBtn:'開始對決',
+  langBtn:'EN', langTitle:'Switch to English'
+ },
+ en:{
+  title:'Equation Duel',
+  logo:'Equation Duel', logoSub:'Quick-fire equation battle · Grade 7',
+  round:(i,t)=>`Q ${i} / ${t}`,
+  qBadge:(i,lv)=>`Q ${i}　·　LV.${lv} ${'★'.repeat(lv)}`,
+  sfxOn:'SFX: On', sfxOff:'SFX: Off',
+  bgmOn:'BGM: On', bgmOff:'BGM: Off',
+  blueName:'BLUE KNIGHT', redName:'RED KNIGHT',
+  blueTeam:'LEFT · BLUE', redTeam:'RIGHT · RED',
+  qHint:'Pick the correct answer to strike!',
+  leftPanel:'LEFT ANSWERS (keys A S D F)', rightPanel:'RIGHT ANSWERS (keys J K L ;)',
+  scoreCap:'CORRECT', ready:'Ready',
+  go:'Go!',
+  wrongLock:side=>(side==='L'?'BLUE':'RED')+' wrong — locked 1s!',
+  hit:(side,dmg)=>(side==='L'?'BLUE':'RED')+` hit for ${dmg} damage`,
+  timeUp:'Time up! Next question',
+  draw:'DRAW!', blueWins:'★ BLUE WINS!', redWins:'★ RED WINS!',
+  finalSub:'FINAL RESULT',
+  statCorrect:'CORRECT', statHp:'HP LEFT', statQ:'QUESTIONS',
+  playAgain:'PLAY AGAIN',
+  startTitle:'Equation Duel', startSub:'Quick-fire equation battle · Grade 7',
+  rules:[
+    '▸ <b>HOW TO PLAY</b>: Two players pick a side, then <b>race</b> to solve each equation.',
+    '▸ <b>CORRECT</b>: your knight strikes and drains HP. <b>WRONG</b>: locked for 1s — your rival can steal the answer.',
+    '▸ <b>LEFT KEYS</b>: A S D F　｜　<b>RIGHT KEYS</b>: J K L ; (or just tap a button)',
+    '▸ <b>LEVELS</b>: 30 questions from LV.1 one-step ×÷ up to LV.5 mixed fraction/decimal equations. Later levels hit harder.',
+    '▸ <b>WIN</b>: first player to drain the opponent to 0 HP wins.'
+  ],
+  startBtn:'START BATTLE',
+  langBtn:'中文', langTitle:'切換至中文'
+ }
+};
+function readLang(){
+  try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='zh')return q;}catch(e){}
+  try{var s=localStorage.getItem('mathgym_lang');if(s==='en'||s==='zh')return s;}catch(e){}
+  return 'zh';
+}
+let LANG=readLang();
+function dict(){return I18N[LANG];}
+
 /* SOUND — all tones synthesised in code, no audio files */
 var SR=44100, RAW={}, BUF={}, actx=null, master=null, muted=false;
 function att(t){return Math.min(1,t/0.0015);}
@@ -9873,7 +9949,7 @@ function play(name){
   if(muted||!actx||!BUF[name])return;
   try{var s=actx.createBufferSource();s.buffer=BUF[name];if(name==='tap'||name==='select'||name==='place')s.playbackRate.value=0.96+Math.random()*0.08;s.connect(master);s.start();}catch(e){}
 }
-function toggleSound(){muted=!muted;document.getElementById('soundBtn').textContent=muted?'音效：關':'音效：開';if(!muted)initAudio();}
+function toggleSound(){muted=!muted;document.getElementById('soundBtn').textContent=muted?dict().sfxOff:dict().sfxOn;if(!muted)initAudio();}
 
 
 /* =========================================================
@@ -9932,7 +10008,7 @@ function stopBGM(){
 function toggleBGM(){
   bgmOn=!bgmOn;
   var btn=document.getElementById('bgmBtn');
-  if(btn)btn.textContent=bgmOn?'BGM: On':'BGM: Off';
+  if(btn)btn.textContent=bgmOn?dict().bgmOn:dict().bgmOff;
   if(!bgmOn){stopBGM();}
   else{initAudio();startBGM();}
 }
@@ -9972,16 +10048,18 @@ const QUESTIONS=[
 ];
 const DMG=[4,5,6,8,10],TIME_LIMIT=20,LOCK_MS=1200;
 const $=(s)=>document.querySelector(s);
-const els={roundLabel:$("#roundLabel"),dots:$("#dots"),qBadge:$("#qBadge"),qText:$("#qText"),qHint:$("#qHint"),timerFill:$("#timerFill"),lFill:$("#lFill"),rFill:$("#rFill"),lNum:$("#lNum"),rNum:$("#rNum"),leftOpts:$("#leftOpts"),rightOpts:$("#rightOpts"),lPanel:$("#lPanel"),rPanel:$("#rPanel"),scoreL:$("#scoreL"),scoreR:$("#scoreR"),status:$("#status"),arena:$("#arena"),lAnim:$("#lAnim"),rAnim:$("#rAnim"),overlay:$("#overlay"),overlayContent:$("#overlayContent")};
+const els={roundLabel:$("#roundLabel"),dots:$("#dots"),qBadge:$("#qBadge"),qText:$("#qText"),qHint:$("#qHint"),timerFill:$("#timerFill"),lFill:$("#lFill"),rFill:$("#rFill"),lNum:$("#lNum"),rNum:$("#rNum"),leftOpts:$("#leftOpts"),rightOpts:$("#rightOpts"),lPanel:$("#lPanel"),rPanel:$("#rPanel"),scoreL:$("#scoreL"),scoreR:$("#scoreR"),status:$("#status"),arena:$("#arena"),lAnim:$("#lAnim"),rAnim:$("#rAnim"),overlay:$("#overlay"),overlayContent:$("#overlayContent"),
+  logoTitle:$("#logoTitle"),logoSub:$("#logoSub"),lName:$("#lName"),rName:$("#rName"),lTeam:$("#lTeam"),rTeam:$("#rTeam"),lPanelTitle:$("#lPanelTitle"),rPanelTitle:$("#rPanelTitle"),scoreCap:$("#scoreCap"),soundBtn:$("#soundBtn"),bgmBtn:$("#bgmBtn"),langBtn:$("#langBtn"),ovLang:$("#ovLang")};
 let S={};
-function reset(){S={idx:0,lHP:100,rHP:100,lScore:0,rScore:0,locked:{L:false,R:false},answered:false,time:TIME_LIMIT,timer:null,over:false,opts:[]};}
+function reset(){S={idx:0,lHP:100,rHP:100,lScore:0,rScore:0,locked:{L:false,R:false},answered:false,time:TIME_LIMIT,timer:null,over:false,opts:[],running:false,overlay:null,winner:null,statusMsg:l=>l.ready};}
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function renderHP(){const l=Math.max(0,S.lHP),r=Math.max(0,S.rHP);els.lFill.style.width=l+"%";els.rFill.style.width=r+"%";els.lNum.textContent=l;els.rNum.textContent=r;els.lFill.classList.toggle("hp-warn",l<=35);els.rFill.classList.toggle("hp-warn",r<=35);}
 function renderScore(){els.scoreL.textContent=S.lScore;els.scoreR.textContent=S.rScore;}
 function renderDots(){
-  els.roundLabel.textContent=`第 ${Math.min(S.idx+1,QUESTIONS.length)} / ${QUESTIONS.length} 題`;
+  const d=dict();
+  els.roundLabel.textContent=d.round(Math.min(S.idx+1,QUESTIONS.length),QUESTIONS.length);
   els.dots.innerHTML="";
-  QUESTIONS.forEach((_,i)=>{const d=document.createElement("span");d.className="dot"+(i<S.idx?" done":"")+(i===S.idx?" cur":"");els.dots.appendChild(d);});
+  QUESTIONS.forEach((_,i)=>{const dot=document.createElement("span");dot.className="dot"+(i<S.idx?" done":"")+(i===S.idx?" cur":"");els.dots.appendChild(dot);});
 }
 function renderOpts(q){
   const opts=shuffle(q.opts),keysL=["A","S","D","F"],keysR=["J","K","L",";"];S.opts=opts;
@@ -9991,14 +10069,15 @@ function renderOpts(q){
   }
   build(els.leftOpts,keysL,"L");build(els.rightOpts,keysR,"R");
 }
+function setStatus(fn){S.statusMsg=fn;els.status.textContent=fn(dict());}
 function loadQuestion(){
   if(S.idx>=QUESTIONS.length){endGame(S.lHP>0?"L":(S.rHP>0?"R":"D"));return;}
-  const q=QUESTIONS[S.idx];
+  const q=QUESTIONS[S.idx],d=dict();
   S.time=TIME_LIMIT;S.answered=false;S.locked.L=false;S.locked.R=false;
-  els.qBadge.textContent=`第 ${S.idx+1} 題　·　LV.${q.lv} ${"★".repeat(q.lv)}`;
-  els.qText.textContent=q.q;els.qHint.textContent="選出正確答案，先答對者出招！";
+  els.qBadge.textContent=d.qBadge(S.idx+1,q.lv);
+  els.qText.textContent=q.q;els.qHint.textContent=d.qHint;
   els.timerFill.style.width="100%";els.timerFill.classList.remove("low");
-  els.status.textContent="搶答開始！";
+  setStatus(l=>l.go);
   els.lPanel.querySelector(".opts").classList.remove("locked");els.rPanel.querySelector(".opts").classList.remove("locked");
   renderOpts(q);renderDots();play("select");clearInterval(S.timer);S.timer=setInterval(tick,200);
 }
@@ -10009,7 +10088,7 @@ function answer(side,val,btn){
   if(val===q.a){S.answered=true;clearInterval(S.timer);btn.classList.add("correct");attack(side,DMG[q.lv-1]);}
   else{
     S.locked[side]=true;btn.classList.add("wrong");
-    els.status.textContent=(side==="L"?"藍方":"紅方")+"答錯，鎖定 1 秒！";play("wrong");
+    setStatus(l=>l.wrongLock(side));play("wrong");
     const panel=side==="L"?els.lPanel:els.rPanel;
     panel.querySelector(".opts").classList.add("locked");
     setTimeout(()=>{if(S.over||S.answered)return;S.locked[side]=false;panel.querySelector(".opts").classList.remove("locked");btn.classList.remove("wrong");},LOCK_MS);
@@ -10025,14 +10104,14 @@ function attack(side,dmg){
   setTimeout(()=>showDamage(hurtSide,dmg),230);
   if(hurtSide==="L")S.lHP=Math.max(0,S.lHP-dmg);else S.rHP=Math.max(0,S.rHP-dmg);
   if(side==="L")S.lScore++;else S.rScore++;
-  renderHP();renderScore();els.status.textContent=(side==="L"?"藍方":"紅方")+`答對！造成 ${dmg} 點傷害`;
+  renderHP();renderScore();setStatus(l=>l.hit(side,dmg));
   setTimeout(()=>{if(S.lHP<=0||S.rHP<=0)endGame(S.lHP<=0?"R":"L");else{S.idx++;loadQuestion();}},1150);
 }
 function tick(){
   if(S.over||S.answered)return;
   S.time-=0.2;const pct=Math.max(0,S.time/TIME_LIMIT*100);
   els.timerFill.style.width=pct+"%";els.timerFill.classList.toggle("low",S.time<=6);
-  if(S.time<=0){clearInterval(S.timer);S.answered=true;play("wrong");els.status.textContent="時間到！換下一題";setTimeout(()=>{if(!S.over){S.idx++;loadQuestion();}},900);}
+  if(S.time<=0){clearInterval(S.timer);S.answered=true;play("wrong");setStatus(l=>l.timeUp);setTimeout(()=>{if(!S.over){S.idx++;loadQuestion();}},900);}
 }
 function clearConfetti(){els.overlay.querySelectorAll(".confetti").forEach(function(e){e.remove();});}
 function launchConfetti(){
@@ -10041,48 +10120,76 @@ function launchConfetti(){
   for(let i=0;i<70;i++){const p=document.createElement("i");p.style.left=(Math.random()*100)+"%";p.style.background=colors[i%colors.length];p.style.width=(5+Math.random()*9)+"px";p.style.height=(9+Math.random()*13)+"px";p.style.animationDuration=(2.4+Math.random()*2.6)+"s";p.style.animationDelay=(Math.random()*0.9)+"s";p.style.opacity="0";box.appendChild(p);}
   els.overlay.appendChild(box);
 }
-function startGame(){initAudio();play("level");startBGM();clearConfetti();reset();els.overlay.classList.add("hidden");renderHP();renderScore();renderDots();loadQuestion();}
-function endGame(winner){stopBGM();
-  S.over=true;clearInterval(S.timer);play("level");
-  let title,color,figure="";
-  if(winner==="D"){title="平局！";color="#fbbf24";}
+function startGame(){initAudio();play("level");startBGM();clearConfetti();reset();els.overlay.classList.add("hidden");S.running=true;renderHP();renderScore();renderDots();loadQuestion();}
+function renderEnd(winner){
+  const d=dict();let title,color,figure="";
+  if(winner==="D"){title=d.draw;color="#fbbf24";}
   else{
-    const isL=winner==="L";title=isL?"★ 藍方勝利！":"★ 紅方勝利！";color=isL?"#7dd3fc":"#fca5a5";
+    const isL=winner==="L";title=isL?d.blueWins:d.redWins;color=isL?"#7dd3fc":"#fca5a5";
     const svg=(isL?els.lAnim:els.rAnim).querySelector("svg").outerHTML;
     figure=`<div class="win-stage"><div class="win-glow" style="color:${color}"></div><div class="win-figure ${isL?"":"flip"}" style="color:${color}">${svg}</div></div>`;
   }
   els.overlayContent.innerHTML=`
     ${figure}
     <h1 class="win-title" style="color:${color};text-shadow:0 4px 18px rgba(0,0,0,.6)">${title}</h1>
-    <p class="sub">最終對決結果</p>
+    <p class="sub">${d.finalSub}</p>
     <div class="win-stats">
-      <div class="win-stat">答對　<b>${S.lScore} : ${S.rScore}</b></div>
-      <div class="win-stat">剩餘血量　<b>${Math.max(0,S.lHP)} : ${Math.max(0,S.rHP)}</b></div>
-      <div class="win-stat">題目　<b>${Math.min(S.idx+1,QUESTIONS.length)} / ${QUESTIONS.length}</b></div>
+      <div class="win-stat">${d.statCorrect}　<b>${S.lScore} : ${S.rScore}</b></div>
+      <div class="win-stat">${d.statHp}　<b>${Math.max(0,S.lHP)} : ${Math.max(0,S.rHP)}</b></div>
+      <div class="win-stat">${d.statQ}　<b>${Math.min(S.idx+1,QUESTIONS.length)} / ${QUESTIONS.length}</b></div>
     </div>
-    <button class="start-btn" onclick="startGame()">再來一局</button>`;
+    <button class="start-btn" onclick="startGame()">${d.playAgain}</button>`;
+}
+function endGame(winner){stopBGM();
+  S.over=true;S.running=false;S.overlay="end";S.winner=winner;clearInterval(S.timer);play("level");
+  renderEnd(winner);
   els.overlay.classList.remove("hidden");if(winner!=="D")launchConfetti();
 }
 function showStart(){
+  const d=dict();S.overlay="start";
   els.overlayContent.innerHTML=`
-    <h1>方程對決</h1><p class="sub">Equation Duel · 中一數學搶答對戰</p>
+    <h1>${d.startTitle}</h1><p class="sub">${d.startSub}</p>
     <div class="rules">
-      <div>▸ <b>玩法</b>：兩位同學各選一邊，看到方程後<b>搶快</b>選出正確答案。</div>
-      <div>▸ <b>答對</b>：你的戰士立即出招扣對方血量；<b>答錯</b>：鎖定 1 秒，對手可趁機搶答。</div>
-      <div>▸ <b>左方按鍵</b>：A S D F　｜　<b>右方按鍵</b>：J K L ;（也可直接點按鈕）</div>
-      <div>▸ <b>難度</b>：30 題由 LV.1 一步乘除，遞增至 LV.5 分數／小數混合方程，越後期傷害越高。</div>
-      <div>▸ <b>勝負</b>：先把對方血量打至 0 的一方勝出。</div>
+      ${d.rules.map(r=>`<div>${r}</div>`).join("")}
     </div>
-    <button class="start-btn" onclick="startGame()">開始對決</button>`;
+    <button class="start-btn" onclick="startGame()">${d.startBtn}</button>`;
   els.overlay.classList.remove("hidden");
 }
+/* ---------- 語言切換：更新所有文字、狀態，重畫 overlay ---------- */
+function applyLang(){
+  const d=dict();
+  document.documentElement.lang=LANG==="en"?"en":"zh-Hant";
+  document.title=d.title;
+  els.logoTitle.textContent=d.logo;els.logoSub.textContent=d.logoSub;
+  els.soundBtn.textContent=muted?d.sfxOff:d.sfxOn;
+  els.bgmBtn.textContent=bgmOn?d.bgmOn:d.bgmOff;
+  els.langBtn.textContent=d.langBtn;els.langBtn.title=d.langTitle;
+  els.ovLang.textContent=d.langBtn;els.ovLang.title=d.langTitle;
+  els.lName.textContent=d.blueName;els.rName.textContent=d.redName;
+  els.lTeam.textContent=d.blueTeam;els.rTeam.textContent=d.redTeam;
+  els.lPanelTitle.textContent=d.leftPanel;els.rPanelTitle.textContent=d.rightPanel;
+  els.scoreCap.textContent=d.scoreCap;els.qHint.textContent=d.qHint;
+  els.status.textContent=S.statusMsg?S.statusMsg(d):d.ready;
+  els.roundLabel.textContent=d.round(Math.min(S.idx+1,QUESTIONS.length),QUESTIONS.length);
+  const qi=Math.min(S.idx,QUESTIONS.length-1);
+  els.qBadge.textContent=d.qBadge(S.idx+1,QUESTIONS[qi].lv);
+  if(S.overlay==="start")showStart();
+  else if(S.overlay==="end"&&S.winner)renderEnd(S.winner);
+}
+function setLang(l){
+  LANG=l==="en"?"en":"zh";
+  try{localStorage.setItem("mathgym_lang",LANG);}catch(e){}
+  try{var u=new URL(location.href);u.searchParams.set("lang",LANG);history.replaceState(null,"",u.href);}catch(e){}
+  applyLang();
+}
+function toggleLang(){play("select");setLang(LANG==="zh"?"en":"zh");}
 document.addEventListener("keydown",(e)=>{
   if(S.over)return;
   const k=e.key.toUpperCase(),mapL={A:0,S:1,D:2,F:3},mapR={J:0,K:1,L:2,";":3};
   if(k in mapL){const b=els.leftOpts.children[mapL[k]];if(b)b.click();}
   else if(k in mapR){const b=els.rightOpts.children[mapR[k]];if(b)b.click();}
 });
-reset();renderHP();renderScore();renderDots();showStart();
+reset();renderHP();renderScore();renderDots();applyLang();showStart();
 </script>
 </body>
 </html>

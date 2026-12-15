@@ -17,7 +17,9 @@ html,body{height:100%;overflow:hidden;background:#0d1526;font-family:"Noto Sans 
 #eq input:disabled{opacity:.85}
 #eq input::-webkit-outer-spin-button,#eq input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #eq input[type=number]{appearance:textfield;-moz-appearance:textfield}
-#mute{margin-left:auto;background:none;border:1px solid #2a3a55;color:#8fa6bf;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+#hbtns{margin-left:auto;display:flex;gap:8px;align-items:center}
+#mute{background:none;border:1px solid #2a3a55;color:#8fa6bf;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+#langb{background:none;border:1px solid #2a3a55;color:#c9d6e6;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
 /* 關卡選單 */
 #tabs{display:flex;gap:6px;padding:2px 14px 6px;flex-wrap:wrap}
 #tabs button{background:#101b30;border:1px solid #2a3a55;color:#8fa6bf;border-radius:7px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
@@ -38,7 +40,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   #hdr{gap:8px;padding:6px 10px 2px}
   #tabs{padding:2px 10px 5px;gap:5px}
   #tabs button{padding:3px 9px;font-size:11px}
+  #hbtns{gap:6px}
   #mute{padding:3px 8px;font-size:11px}
+  #langb{padding:3px 8px;font-size:11px}
   #eq{font-size:18px;gap:4px}
   #eq input{width:64px}
 }
@@ -64,11 +68,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #start li{font-size:14.5px;line-height:1.7;color:#c9d6e6;margin-bottom:8px}
 #start li b{color:#e8b04b}
 #startb{width:100%;border:none;border-radius:10px;padding:14px 0;font-size:16px;font-weight:800;background:#e8b04b;color:#0d1526;cursor:pointer;font-family:inherit}
+#langb2{position:fixed;top:14px;right:14px;z-index:30;background:rgba(16,27,48,.92);border:1px solid #2a3a55;color:#c9d6e6;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
 @media (max-width:520px){
   #start .card{padding:20px 18px}
   #start h1{font-size:23px}
   #start ol{margin-left:17px}
   #start li{font-size:13px}
+  #langb2{padding:4px 10px;font-size:11px}
 }
 </style>
 </head>
@@ -77,7 +83,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div id="hdr">
     <span class="lv" id="lvb">LEVEL 1</span>
     <span id="eq"></span>
-    <button id="mute">音效 開</button>
+    <span id="hbtns">
+      <button id="mute">音效 開</button>
+      <button id="langb" title="Switch to English">EN</button>
+    </span>
   </div>
   <div id="tabs"></div>
   <div id="stage">
@@ -86,30 +95,81 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div id="panel"><div class="card">
       <h2 id="cardh">旗到手！</h2>
       <p class="big" id="sum1"></p>
-      <div class="row"><button id="again">再玩一次</button><button id="nextb">下一關 ▶</button></div>
+      <div class="row"><button id="again" data-i18n="again">再玩一次</button><button id="nextb">下一關 ▶</button></div>
     </div></div>
   </div>
   <div id="ctl">
     <span id="tries">試滑 0 / 3</span>
-    <button id="negb" title="切換正負號 / toggle sign">± 負號</button>
+    <button id="negb" title="切換正負號" data-i18n="neg">± 負號</button>
     <button id="gob">滑行 ▶</button>
   </div>
 </div>
 <div id="start"><div class="card">
-  <h1>雪道二次方 ⛷</h1>
-  <div class="sub">二次方程遊戲</div>
+  <button id="langb2" title="Switch to English">EN</button>
+  <h1 data-i18n="sTitle">雪道二次方 ⛷</h1>
+  <div class="sub" data-i18n="sSub">二次方程遊戲</div>
   <ol>
-    <li>每關有一條雪道同幾支旗，旗旁列明坐標；<b>填好方程式的空格</b>，令雪道經過所有旗同星。</li>
-    <li>方程式會輪流用<b>三種形式</b>登場：一般式、頂點式、因式式（根 = 同 x 軸交點）。</li>
-    <li>填好撳<b>「滑行」</b>，滑雪者會先變形再試滑；紅旗代表未過，每次都有提示。</li>
-    <li>過關即解鎖下一關，進度會自動儲存。</li>
-    <li>💡 隨時可以攞<b>紙同筆</b>計吓，唔使淨係靠眼估。</li>
+    <li data-i18n-html="s1">每關有一條雪道同幾支旗，旗旁列明坐標；<b>填好方程式的空格</b>，令雪道經過所有旗同星。</li>
+    <li data-i18n-html="s2">方程式會輪流用<b>三種形式</b>登場：一般式、頂點式、因式式（根 = 同 x 軸交點）。</li>
+    <li data-i18n-html="s3">填好撳<b>「滑行」</b>，滑雪者會先變形再試滑；紅旗代表未過，每次都有提示。</li>
+    <li data-i18n="s4">過關即解鎖下一關，進度會自動儲存。</li>
+    <li data-i18n-html="s5">💡 隨時可以攞<b>紙同筆</b>計吓，唔使淨係靠眼估。</li>
   </ol>
-  <button id="startb">開始 ▶</button>
+  <button id="startb" data-i18n="start">開始 ▶</button>
   <div style="color:#8fa6bf;font-size:11px;text-align:center;margin-top:12px">🎵 BGM：Troublemaker — Soundroll</div>
 </div></div>
 <script>
 'use strict';
+/* ---------- 語言：zh（繁中）／en。決定次序：?lang= → 上次選擇（localStorage）→ 繁中 ---------- */
+const I18N={
+ zh:{
+  title:'雪道二次方',
+  muteOn:'音效 開', muteOff:'音效 關',
+  sTitle:'雪道二次方 ⛷', sSub:'二次方程遊戲',
+  s1:'每關有一條雪道同幾支旗，旗旁列明坐標；<b>填好方程式的空格</b>，令雪道經過所有旗同星。',
+  s2:'方程式會輪流用<b>三種形式</b>登場：一般式、頂點式、因式式（根 = 同 x 軸交點）。',
+  s3:'填好撳<b>「滑行」</b>，滑雪者會先變形再試滑；紅旗代表未過，每次都有提示。',
+  s4:'過關即解鎖下一關，進度會自動儲存。',
+  s5:'💡 隨時可以攞<b>紙同筆</b>計吓，唔使淨係靠眼估。',
+  start:'開始 ▶',
+  tries:(a,b)=>'試滑 '+a+' / '+b,
+  neg:'± 負號', negTitle:'切換正負號',
+  gob:'滑行 ▶', gobPrep:'準備…', gobRun:'滑行中…',
+  again:'再玩一次', next:'下一關 ▶', nextDone:'全部完成',
+  flag:'旗到手！', allClear:'全通晒！',
+  givenLabel:'題目雪道　',
+  fillAll:{zh:'每個空都要入數值',en:'Fill in every blank with a number'},
+  langBtn:'EN', langTitle:'Switch to English'
+ },
+ en:{
+  title:'Ski Quadratics',
+  muteOn:'Sound On', muteOff:'Sound Off',
+  sTitle:'Ski Quadratics ⛷', sSub:'A QUADRATIC EQUATION GAME',
+  s1:'Each level has a slope and several flags with coordinates. <b>Fill in the blanks in the equation</b> so the slope passes through every flag and star.',
+  s2:'The equation appears in <b>three forms</b> in turn: standard, vertex and factored form (roots = x-intercepts).',
+  s3:'Press <b>Ski</b> to test. The slope morphs first, then the skier goes. A red flag means you missed — every run gives a hint.',
+  s4:'Clear a level to unlock the next. Progress is saved automatically.',
+  s5:'💡 Tip: feel free to use <b>paper and pencil</b> — you don\'t have to guess by eye.',
+  start:'Start ▶',
+  tries:(a,b)=>'Runs '+a+' / '+b,
+  neg:'± Sign', negTitle:'Toggle sign',
+  gob:'Ski ▶', gobPrep:'Shaping…', gobRun:'Skiing…',
+  again:'Replay', next:'Next level ▶', nextDone:'All 10 done',
+  flag:'Flag captured!', allClear:'All clear!',
+  givenLabel:'Given slope  ',
+  fillAll:{zh:'每個空都要入數值',en:'Fill in every blank with a number'},
+  langBtn:'中文', langTitle:'切換至中文'
+ }
+};
+function readLang(){
+  try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='zh')return q;}catch(e){}
+  try{var s=localStorage.getItem('mathgym_lang');if(s==='en'||s==='zh')return s;}catch(e){}
+  return 'zh';
+}
+let LANG=readLang();
+const D=()=>I18N[LANG];
+const T=o=>(o&&typeof o==='object')?o[LANG]:o;
+
 /* ---------- 畫布：尺寸同 DPR 一致，避免手機拉扁 ---------- */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
 let W=0,H=0,DPR=1,prevW=0,prevH=0;
@@ -138,7 +198,8 @@ const SX=x=>ox+x*sc,SY=y=>oy-y*sc;
 
 /* ---------- 關卡 ----------
    parts：文字段，長度 = 輸入框數 + 1；inputs：每個框 min/max/step
-   given：題目雪道嘅參數；curve(v,x)；marks：旗／星；hAt：答案雪道喺 x 嘅高度 */
+   given：題目雪道嘅參數；curve(v,x)；marks：旗／星；hAt：答案雪道喺 x 嘅高度
+   task／fail3／sum／fail1：{zh, en} 兩套文字，由 T() 按 LANG 揀 */
 function r2(n){return Math.round(n*100)/100;}
 const LEVELS=[
  {badge:'LEVEL 1',name:'c',
@@ -148,9 +209,12 @@ const LEVELS=[
   curve:(v,x)=>-0.25*x*x+v[0],
   marks:[{x:4,y:0,kind:'flag'}],
   label:'c = 2.5',
-  task:'旗喺 (4, 0)。入一個 c，令雪道穿過佢，然後撳「滑行」。',
-  fail3:'用返已知條件：f(4) = 0 → −0.25 × 4² + c = 0。解出 c 再試。',
-  sum:v=>'c 由 2.5 → <b>'+r2(v[0])+'</b>。c 就係起步高度：<b>c 越大，整條雪道越高。</b>'},
+  task:{zh:'旗喺 (4, 0)。入一個 c，令雪道穿過佢，然後撳「滑行」。',
+        en:'The flag is at (4, 0). Type a c so the slope passes through it, then press Ski.'},
+  fail3:{zh:'用返已知條件：f(4) = 0 → −0.25 × 4² + c = 0。解出 c 再試。',
+         en:'Use what you know: f(4) = 0 → −0.25 × 4² + c = 0. Solve for c and try again.'},
+  sum:v=>T({zh:'c 由 2.5 → <b>'+r2(v[0])+'</b>。c 就係起步高度：<b>c 越大，整條雪道越高。</b>',
+            en:'c changed from 2.5 to <b>'+r2(v[0])+'</b>. c is the starting height: <b>the bigger c is, the higher the whole slope.</b>'})},
  {badge:'LEVEL 2',name:'a（因式）',
   parts:['y = ','(x + 1)(x − 5)'],
   inputs:[{min:-2,max:0.5,step:0.05}],
@@ -159,9 +223,12 @@ const LEVELS=[
   marks:[{x:1,y:4,kind:'star'}],
   gates:[-1,5],
   label:'a = −0.8',
-  task:'兩個閘門喺根 −1 同 5，小人實過到。星星喺 (1, 4)：入一個 a，令雪道掂到佢。',
-  fail3:'代入星星：4 = a(1+1)(1−5) → 4 = −8a。解出 a 再試。',
-  sum:v=>'a 由 −0.8 → <b>'+r2(v[0])+'</b>。a 控制開口：<b>a 越負，座山越尖</b>；兩個閘門（根 −1 同 5）點都唔會郁。'},
+  task:{zh:'兩個閘門喺根 −1 同 5，小人實過到。星星喺 (1, 4)：入一個 a，令雪道掂到佢。',
+        en:'The two gates are the roots −1 and 5 — the skier will pass through them. The star is at (1, 4): type an a so the slope touches it.'},
+  fail3:{zh:'代入星星：4 = a(1+1)(1−5) → 4 = −8a。解出 a 再試。',
+         en:'Substitute the star: 4 = a(1+1)(1−5) → 4 = −8a. Solve for a and try again.'},
+  sum:v=>T({zh:'a 由 −0.8 → <b>'+r2(v[0])+'</b>。a 控制開口：<b>a 越負，座山越尖</b>；兩個閘門（根 −1 同 5）點都唔會郁。',
+            en:'a changed from −0.8 to <b>'+r2(v[0])+'</b>. a controls the opening: <b>the more negative a is, the sharper the hill.</b> The two gates (roots −1 and 5) never move.'})},
  {badge:'LEVEL 3',name:'a（一般式）',
   parts:['y = ','x² + 3'],
   inputs:[{min:-1.6,max:0.4,step:0.05}],
@@ -169,9 +236,12 @@ const LEVELS=[
   curve:(v,x)=>v[0]*x*x+3,
   marks:[{x:6,y:-6,kind:'flag'}],
   label:'a = −0.05',
-  task:'而家條雪道太平啦，旗喺好深嘅 (6, −6)。入一個 a，整條夠深嘅彎落去。',
-  fail3:'代入旗：−6 = a × 6² + 3 → −9 = 36a。解出 a 再試。',
-  sum:v=>'a 由 −0.05 → <b>'+r2(v[0])+'</b>。<b>a 越負，開口越急</b>——雪道跌得越快；+3 嗰個起步台（c）就喺度唔郁。'},
+  task:{zh:'而家條雪道太平啦，旗喺好深嘅 (6, −6)。入一個 a，整條夠深嘅彎落去。',
+        en:'The slope is too flat. The flag is way down at (6, −6). Type an a that curves deep enough to reach it.'},
+  fail3:{zh:'代入旗：−6 = a × 6² + 3 → −9 = 36a。解出 a 再試。',
+         en:'Substitute the flag: −6 = a × 6² + 3 → −9 = 36a. Solve for a and try again.'},
+  sum:v=>T({zh:'a 由 −0.05 → <b>'+r2(v[0])+'</b>。<b>a 越負，開口越急</b>——雪道跌得越快；+3 嗰個起步台（c）就喺度唔郁。',
+            en:'a changed from −0.05 to <b>'+r2(v[0])+'</b>. <b>The more negative a is, the steeper the curve</b> — the slope drops faster. The +3 starting platform (c) stays put.'})},
  {badge:'LEVEL 4',name:'頂點 h',
   parts:['y = −0.5(x − ',' )² + 6'],
   inputs:[{min:-2,max:10,step:0.25}],
@@ -179,9 +249,12 @@ const LEVELS=[
   curve:(v,x)=>-0.5*Math.pow(x-v[0],2)+6,
   marks:[{x:1,y:1.5,kind:'flag'},{x:7,y:1.5,kind:'flag'}],
   label:'h = 1',
-  task:'山頂偏咗去左邊，兩支旗（1, 1.5）同 (7, 1.5) 都接唔到。入一個 h 挪正山頂。',
-  fail3:'兩支旗同高 → 山頂一定喺正中間：h = (1 + 7) ÷ 2。再試。',
-  sum:v=>'h 由 1 → <b>'+r2(v[0])+'</b>。h 係山頂嘅 x 座標：<b>兩支旗同高，山頂就喺佢哋正中間</b>——呢條就係對稱軸。'},
+  task:{zh:'山頂偏咗去左邊，兩支旗（1, 1.5）同 (7, 1.5) 都接唔到。入一個 h 挪正山頂。',
+        en:'The peak is too far left, so neither flag — (1, 1.5) or (7, 1.5) — is reached. Type an h to shift the peak into place.'},
+  fail3:{zh:'兩支旗同高 → 山頂一定喺正中間：h = (1 + 7) ÷ 2。再試。',
+         en:'The two flags are at the same height → the vertex must be exactly halfway: h = (1 + 7) ÷ 2. Try again.'},
+  sum:v=>T({zh:'h 由 1 → <b>'+r2(v[0])+'</b>。h 係山頂嘅 x 座標：<b>兩支旗同高，山頂就喺佢哋正中間</b>——呢條就係對稱軸。',
+            en:'h changed from 1 to <b>'+r2(v[0])+'</b>. h is the x-coordinate of the vertex: <b>equal-height flags put the vertex halfway between them</b> — that line is the axis of symmetry.'})},
  {badge:'LEVEL 5',name:'頂點 a+k',
   parts:['y = ','(x − 3)² + ',''],
   inputs:[{min:-1.2,max:0.2,step:0.05},{min:-2,max:8,step:0.1}],
@@ -189,9 +262,12 @@ const LEVELS=[
   curve:(v,x)=>v[0]*Math.pow(x-3,2)+v[1],
   marks:[{x:0,y:1,kind:'flag'},{x:5,y:3,kind:'flag'}],
   label:'a = −0.15，k = 2.5',
-  task:'兩支旗喺 (0, 1) 同 (5, 3)，高度唔同。同時入 a 同 k，兩支都要中。',
-  fail3:'兩支旗兩條式：9a + k = 1 同 4a + k = 3。相減得 5a = −2，跟住解 k。',
-  sum:v=>'a = <b>'+r2(v[0])+'</b>、k = <b>'+r2(v[1])+'</b>。k 係山頂高度，a 控制幾尖；兩支旗兩條式，聯立就解到。<b>呢個就係頂點式嘅用法。</b>'},
+  task:{zh:'兩支旗喺 (0, 1) 同 (5, 3)，高度唔同。同時入 a 同 k，兩支都要中。',
+        en:'The flags are at (0, 1) and (5, 3) — different heights. Type a and k so both are hit.'},
+  fail3:{zh:'兩支旗兩條式：9a + k = 1 同 4a + k = 3。相減得 5a = −2，跟住解 k。',
+         en:'Two flags, two equations: 9a + k = 1 and 4a + k = 3. Subtract to get 5a = −2, then solve for k.'},
+  sum:v=>T({zh:'a = <b>'+r2(v[0])+'</b>、k = <b>'+r2(v[1])+'</b>。k 係山頂高度，a 控制幾尖；兩支旗兩條式，聯立就解到。<b>呢個就係頂點式嘅用法。</b>',
+            en:'a = <b>'+r2(v[0])+'</b>, k = <b>'+r2(v[1])+'</b>. k sets the peak height and a controls the sharpness; two flags give two equations, so solve them together. <b>This is how vertex form works.</b>'})},
  {badge:'LEVEL 6',name:'頂點 a+k 練習',
   parts:['y = ','(x − 2)² + ',''],
   inputs:[{min:0,max:1.2,step:0.05},{min:-2,max:8,step:0.1}],
@@ -199,9 +275,12 @@ const LEVELS=[
   curve:(v,x)=>v[0]*Math.pow(x-2,2)+v[1],
   marks:[{x:1,y:3,kind:'flag'},{x:5,y:7,kind:'flag'}],
   label:'a = 0.05，k = 5',
-  task:'今次開口向上，雪道變咗隻碗！兩支旗喺 (1, 3) 同 (5, 7)，同時入 a 同 k，兩支都要中。',
-  fail3:'兩支旗兩條式：a + k = 3 同 9a + k = 7。相減得 8a = 4，跟住解 k。',
-  sum:v=>'a = <b>'+r2(v[0])+'</b>、k = <b>'+r2(v[1])+'</b>。<b>a 係正數，開口就向上</b>——雪道變成碗底形；k 係碗底高度。同上一關一樣：兩點兩條式，聯立就解到。'},
+  task:{zh:'今次開口向上，雪道變咗隻碗！兩支旗喺 (1, 3) 同 (5, 7)，同時入 a 同 k，兩支都要中。',
+        en:'This time the parabola opens upward — the slope is a bowl! The flags are at (1, 3) and (5, 7). Type a and k so both are hit.'},
+  fail3:{zh:'兩支旗兩條式：a + k = 3 同 9a + k = 7。相減得 8a = 4，跟住解 k。',
+         en:'Two flags, two equations: a + k = 3 and 9a + k = 7. Subtract to get 8a = 4, then solve for k.'},
+  sum:v=>T({zh:'a = <b>'+r2(v[0])+'</b>、k = <b>'+r2(v[1])+'</b>。<b>a 係正數，開口就向上</b>——雪道變成碗底形；k 係碗底高度。同上一關一樣：兩點兩條式，聯立就解到。',
+            en:'a = <b>'+r2(v[0])+'</b>, k = <b>'+r2(v[1])+'</b>. <b>Positive a means the parabola opens upward</b> — the slope becomes a bowl, and k is the height of its bottom. Same as the last level: two points, two equations, solve together.'})},
  {badge:'LEVEL 7',name:'根＝x 軸交點',
   parts:['y = −0.5(x − ',')(x − ',')'],
   inputs:[{min:-6,max:6,step:0.5},{min:-6,max:6,step:0.5}],
@@ -209,9 +288,12 @@ const LEVELS=[
   curve:(v,x)=>-0.5*(x-v[0])*(x-v[1]),
   marks:[{x:1,y:0,kind:'flag'},{x:5,y:0,kind:'flag'},{x:3,y:2,kind:'star'}],
   label:'r₁ = 0，r₂ = 4',
-  task:'雪道喺地面穿過嗰兩個位，就係「根」。入 r₁ 同 r₂，令雪道喺 (1, 0) 同 (5, 0) 落地，仲要掂到山頂嘅星星。',
-  fail3:'根 = 曲線同 x 軸嘅交點：兩支旗喺 (1, 0) 同 (5, 0)，即係 r₁ = 1、r₂ = 5（掉轉都得）。',
-  sum:v=>'r₁、r₂ 就係<b>雪道落地嗰兩個位</b>——喺 x 軸上，所以 y = 0。<b>根就係同 x 軸嘅交點。</b>星星 (3, 2) 啱啱喺對稱軸 x = 3 上面。'},
+  task:{zh:'雪道喺地面穿過嗰兩個位，就係「根」。入 r₁ 同 r₂，令雪道喺 (1, 0) 同 (5, 0) 落地，仲要掂到山頂嘅星星。',
+        en:'Where the slope crosses the ground — those are the roots. Type r₁ and r₂ so the slope lands at (1, 0) and (5, 0), and also touches the star at the peak.'},
+  fail3:{zh:'根 = 曲線同 x 軸嘅交點：兩支旗喺 (1, 0) 同 (5, 0)，即係 r₁ = 1、r₂ = 5（掉轉都得）。',
+         en:'Roots are where the curve meets the x-axis: the flags at (1, 0) and (5, 0) give r₁ = 1, r₂ = 5 (either order works).'},
+  sum:v=>T({zh:'r₁、r₂ 就係<b>雪道落地嗰兩個位</b>——喺 x 軸上，所以 y = 0。<b>根就係同 x 軸嘅交點。</b>星星 (3, 2) 啱啱喺對稱軸 x = 3 上面。',
+            en:'r₁ and r₂ are <b>exactly where the slope lands</b> — on the x-axis, so y = 0. <b>Roots are the x-intercepts.</b> The star (3, 2) sits right on the axis of symmetry, x = 3.'})},
  {badge:'LEVEL 8',name:'根 練習',
   parts:['y = 0.5(x − ',')(x − ',')'],
   inputs:[{min:-4,max:8,step:0.5},{min:-4,max:8,step:0.5}],
@@ -219,9 +301,12 @@ const LEVELS=[
   curve:(v,x)=>0.5*(x-v[0])*(x-v[1]),
   marks:[{x:2,y:0,kind:'flag'},{x:6,y:0,kind:'flag'},{x:4,y:-2,kind:'star'}],
   label:'r₁ = 3，r₂ = 5',
-  task:'碗形雪道都一樣有根：著地嗰兩個位。入 r₁ 同 r₂，令雪道喺 (2, 0) 同 (6, 0) 落地，仲要掂到碗底嘅星星。',
-  fail3:'根 = 曲線同 x 軸嘅交點：兩支旗喺 (2, 0) 同 (6, 0)，即係 r₁ = 2、r₂ = 6（掉轉都得）。',
-  sum:v=>'開口向上定向下都一樣——<b>根永遠係雪道同 x 軸嘅交點</b>。星星 (4, −2) 啱啱喺對稱軸 x = 4 嘅碗底。'},
+  task:{zh:'碗形雪道都一樣有根：著地嗰兩個位。入 r₁ 同 r₂，令雪道喺 (2, 0) 同 (6, 0) 落地，仲要掂到碗底嘅星星。',
+        en:'A bowl-shaped slope has roots too: the two landing spots. Type r₁ and r₂ so the slope lands at (2, 0) and (6, 0), and touches the star at the bottom.'},
+  fail3:{zh:'根 = 曲線同 x 軸嘅交點：兩支旗喺 (2, 0) 同 (6, 0)，即係 r₁ = 2、r₂ = 6（掉轉都得）。',
+         en:'Roots are where the curve meets the x-axis: the flags at (2, 0) and (6, 0) give r₁ = 2, r₂ = 6 (either order works).'},
+  sum:v=>T({zh:'開口向上定向下都一樣——<b>根永遠係雪道同 x 軸嘅交點</b>。星星 (4, −2) 啱啱喺對稱軸 x = 4 嘅碗底。',
+            en:'Whether the parabola opens up or down, <b>the roots are always where the slope crosses the x-axis</b>. The star (4, −2) is at the bottom of the bowl, right on the axis x = 4.'})},
  {badge:'LEVEL 9',name:'挑戰',
   parts:['y = ','x² + ',''],
   inputs:[{min:-1.2,max:0.2,step:0.05},{min:-4,max:7,step:0.1}],
@@ -230,9 +315,12 @@ const LEVELS=[
   marks:[{x:2,y:1,kind:'flag'},{x:-4,y:-2,kind:'flag'}],
   label:'a = −0.7，c = 4',
   tries:4,
-  task:'最後挑戰：兩支旗喺 (2, 1) 同 (−4, −2)，得一條雪道可以同時穿過。入 a 同 c，淨係 4 次試滑。',
-  fail3:'兩支旗兩條式：4a + c = 1 同 16a + c = −2。相減得 12a = −3，跟住解 c。',
-  sum:v=>'a = <b>'+r2(v[0])+'</b>、c = <b>'+r2(v[1])+'</b>。你已經識晒：<b>c 係起步高度、a 控制開口、兩點聯立定一條拋物線。</b>'},
+  task:{zh:'最後挑戰：兩支旗喺 (2, 1) 同 (−4, −2)，得一條雪道可以同時穿過。入 a 同 c，淨係 4 次試滑。',
+        en:'Final challenge: only one slope passes through both flags, (2, 1) and (−4, −2). Type a and c — you have just 4 runs.'},
+  fail3:{zh:'兩支旗兩條式：4a + c = 1 同 16a + c = −2。相減得 12a = −3，跟住解 c。',
+         en:'Two flags, two equations: 4a + c = 1 and 16a + c = −2. Subtract to get 12a = −3, then solve for c.'},
+  sum:v=>T({zh:'a = <b>'+r2(v[0])+'</b>、c = <b>'+r2(v[1])+'</b>。你已經識晒：<b>c 係起步高度、a 控制開口、兩點聯立定一條拋物線。</b>',
+            en:'a = <b>'+r2(v[0])+'</b>, c = <b>'+r2(v[1])+'</b>. You have got it: <b>c is the starting height, a shapes the opening, and two points pin down one parabola.</b>'})},
  {badge:'LEVEL 10',name:'挑戰 練習',
   parts:['y = ','x² + ',''],
   inputs:[{min:0,max:0.8,step:0.05},{min:-4,max:7,step:0.1}],
@@ -241,16 +329,20 @@ const LEVELS=[
   marks:[{x:-4,y:4,kind:'flag'},{x:2,y:1,kind:'flag'}],
   label:'a = 0.1，c = 4',
   tries:4,
-  task:'終極練習：開口向上嘅碗，兩支旗喺 (−4, 4) 同 (2, 1)。入 a 同 c，4 次試滑。',
-  fail3:'兩支旗兩條式：16a + c = 4 同 4a + c = 1。相減得 12a = 3，跟住解 c。',
-  sum:v=>'a = <b>'+r2(v[0])+'</b>、c = <b>'+r2(v[1])+'</b>。<b>a 正 → 碗；c = 0 → 碗底啱啱喺原點。</b>兩點兩條式——呢個套路由頭用到尾。'}
+  task:{zh:'終極練習：開口向上嘅碗，兩支旗喺 (−4, 4) 同 (2, 1)。入 a 同 c，4 次試滑。',
+        en:'The ultimate practice: an upward-opening bowl, with flags at (−4, 4) and (2, 1). Type a and c — 4 runs.'},
+  fail3:{zh:'兩支旗兩條式：16a + c = 4 同 4a + c = 1。相減得 12a = 3，跟住解 c。',
+         en:'Two flags, two equations: 16a + c = 4 and 4a + c = 1. Subtract to get 12a = 3, then solve for c.'},
+  sum:v=>T({zh:'a = <b>'+r2(v[0])+'</b>、c = <b>'+r2(v[1])+'</b>。<b>a 正 → 碗；c = 0 → 碗底啱啱喺原點。</b>兩點兩條式——呢個套路由頭用到尾。',
+            en:'a = <b>'+r2(v[0])+'</b>, c = <b>'+r2(v[1])+'</b>. <b>Positive a → bowl; c = 0 → the bottom sits exactly at the origin.</b> Two points, two equations — the same method from start to finish.'})}
 ];
 /* fail1 由 hAt 同 marks 產生，唔使逐關寫 */
 LEVELS.forEach(function(l){
   l.tries=l.tries||3;
   l.hAt=l.hAt||function(vs,x){return l.curve(vs,x);};
   l.fail1=function(vs,i){var m=l.marks[i];
-    return '你條雪道喺 ('+m.x+', '+m.y+') 嘅高度係 '+r2(l.hAt(vs,m.x))+'，唔係 '+m.y+'。';};
+    return {zh:'你條雪道喺 ('+m.x+', '+m.y+') 嘅高度係 '+r2(l.hAt(vs,m.x))+'，唔係 '+m.y+'。',
+            en:'Your slope is at height '+r2(l.hAt(vs,m.x))+' at ('+m.x+', '+m.y+'), not '+m.y+'.'};};
 });
 
 /* ---------- 進度：解鎖到第幾關（localStorage） ---------- */
@@ -259,12 +351,15 @@ try{unlocked=Math.min(LEVELS.length-1,parseInt(localStorage.getItem('skiquad_unl
 
 /* ---------- 狀態 ---------- */
 let lvIdx=0,shownV=null,ghost=null,ghostHits=[],hitFlags=[],sliding=false,skX=0,stage0=0,spray=[],attempts=0;
+let gobPhase='idle',panelVs=null,hintMsg=null;
 const L=()=>LEVELS[lvIdx];
 const f=x=>L().curve(shownV===null?L().given:shownV,x);
 const eq=document.getElementById('eq'),lvb=document.getElementById('lvb'),
       gob=document.getElementById('gob'),hint=document.getElementById('hint'),
       tries=document.getElementById('tries'),panel=document.getElementById('panel'),
-      nextb=document.getElementById('nextb'),tabs=document.getElementById('tabs');
+      nextb=document.getElementById('nextb'),tabs=document.getElementById('tabs'),
+      mute=document.getElementById('mute'),negb=document.getElementById('negb'),
+      langb=document.getElementById('langb'),langb2=document.getElementById('langb2');
 let inp=[],activeInp=null;   // 當前關卡嘅輸入框；最後 focus 嗰個（畀 ± 掣用）
 
 /* ---------- 音效：hins-game 驗證過嘅合成引擎 ---------- */
@@ -307,8 +402,8 @@ window.addEventListener('pagehide',stopBgm);
 window.addEventListener('beforeunload',stopBgm);
 function play(name){if(!actx||muted||!BUF[name])return;
   var s=actx.createBufferSource();s.buffer=BUF[name];s.connect(master);s.start();}
-document.getElementById('mute').addEventListener('click',function(){muted=!muted;
-  this.textContent=muted?'音效 關':'音效 開';
+mute.addEventListener('click',function(){muted=!muted;
+  this.textContent=muted?D().muteOff:D().muteOn;
   if(master)master.gain.value=muted?0:0.45;
   if(bgmA){if(muted)bgmA.pause();else bgmA.play().catch(function(){});}
   if(!muted)initAudio();});
@@ -350,7 +445,7 @@ function draw(){
   ctx.strokeStyle='#ffffff';ctx.lineWidth=3.5;ctx.lineJoin='round';
   ctx.beginPath();curvePts(cf).forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.stroke();
   if(shownV===null){
-    var lt='題目雪道　'+l.label;
+    var lt=D().givenLabel+l.label;
     ctx.font='700 12px "Noto Sans TC",sans-serif';
     var tw=ctx.measureText(lt).width;
     ctx.fillStyle='rgba(13,21,38,.82)';
@@ -409,6 +504,42 @@ function drawSkier(x){
   ctx.fillStyle='#e8b04b';ctx.fillRect(-6,-15,4,2.6);
   ctx.restore();
 }
+/* ---------- 語言切換：更新所有文字、提示、面板同畫布 ---------- */
+function setGob(phase){gobPhase=phase;gob.textContent=D()[phase==='idle'?'gob':phase==='prep'?'gobPrep':'gobRun'];}
+function renderTries(){tries.textContent=D().tries(attempts,L().tries);}
+function renderHint(){if(hintMsg!==null)hint.innerHTML=T(hintMsg);}
+function renderPanelText(){
+  var d=D(),last=lvIdx===LEVELS.length-1;
+  panel.querySelector('#cardh').textContent=last?d.allClear:d.flag;
+  panel.querySelector('#sum1').innerHTML=L().sum(panelVs);
+  nextb.textContent=last?d.nextDone:d.next;
+  nextb.disabled=last;
+}
+function syncLang(){
+  var d=D();
+  document.documentElement.lang=LANG==='en'?'en':'zh-Hant';
+  document.title=d.title;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=d[el.getAttribute('data-i18n')];});
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el){el.innerHTML=d[el.getAttribute('data-i18n-html')];});
+  [langb,langb2].forEach(function(b){b.textContent=d.langBtn;b.title=d.langTitle;});
+  mute.textContent=muted?d.muteOff:d.muteOn;
+  negb.textContent=d.neg;negb.title=d.negTitle;
+  setGob(gobPhase);
+  renderTries();
+  if(panelVs!==null&&panel.classList.contains('show'))renderPanelText();
+  if(hintMsg!==null&&hint.classList.contains('show'))renderHint();
+  draw();
+}
+function setLang(l){
+  LANG=l==='en'?'en':'zh';
+  try{localStorage.setItem('mathgym_lang',LANG);}catch(e){}
+  try{var u=new URL(location.href);u.searchParams.set('lang',LANG);history.replaceState(null,'',u.href);}catch(e){}
+  syncLang();
+}
+function toggleLang(){play('tap');setLang(LANG==='zh'?'en':'zh');}
+langb.addEventListener('click',toggleLang);
+langb2.addEventListener('click',toggleLang);
+
 /* ---------- 關卡選單 ---------- */
 function renderTabs(){
   tabs.innerHTML='';
@@ -422,12 +553,12 @@ function renderTabs(){
     tabs.appendChild(b);});
 }
 /* ---------- 互動 ---------- */
-function showHint(t){hint.innerHTML=t;hint.classList.add('show');
+function showHint(t){hintMsg=t;hint.innerHTML=T(t);hint.classList.add('show');
   clearTimeout(showHint.t);showHint.t=setTimeout(function(){hint.classList.remove('show');},4200);}
 function loadLevel(i){
-  lvIdx=i;var l=L();
+  lvIdx=i;var l=L(),d=D();
   view=l.view;shownV=null;ghost=null;hitFlags=l.marks.map(()=>false);
-  attempts=0;skX=l.x0;sliding=false;spray=[];
+  attempts=0;skX=l.x0;sliding=false;spray=[];panelVs=null;
   lvb.textContent=l.badge;
   /* 方程式：文字段之間嵌入輸入框 */
   var html='';
@@ -443,8 +574,8 @@ function loadLevel(i){
   /* 手機鍵盤無負號：記錄最後輸入嘅框，撳 ± 就切換佢嘅正負 */
   inp.forEach(function(el){el.addEventListener('focus',function(){activeInp=el;});});
   activeInp=inp[0];
-  tries.textContent='試滑 0 / '+l.tries;
-  gob.disabled=false;gob.textContent='滑行 ▶';
+  renderTries();
+  gob.disabled=false;setGob('idle');
   panel.classList.remove('show');
   renderTabs();
   draw();showHint(l.task);
@@ -453,13 +584,13 @@ gob.addEventListener('click',function(){
   initAudio();if(actx&&actx.state==='suspended')actx.resume();
   if(sliding)return;
   var l=L(),vs=inp.map(el=>parseFloat(el.value));
-  if(vs.some(v=>isNaN(v))){showHint('每個空都要入數值');inp[vs.findIndex(v=>isNaN(v))].focus();return;}
+  if(vs.some(v=>isNaN(v))){showHint(D().fillAll);inp[vs.findIndex(v=>isNaN(v))].focus();return;}
   vs=vs.map((v,j)=>Math.max(l.inputs[j].min,Math.min(l.inputs[j].max,v)));
   vs.forEach((v,j)=>inp[j].value=r2(v));
-  attempts++;tries.textContent='試滑 '+attempts+' / '+l.tries;
+  attempts++;renderTries();
   inp.forEach(el=>el.blur());   /* 收起手機鍵盤，等學生睇到雪道變形同滑行 */
   shownV=null;   /* 變形動畫入面插值 */
-  sliding=true;inp.forEach(el=>el.disabled=true);gob.disabled=true;gob.textContent='準備…';
+  sliding=true;inp.forEach(el=>el.disabled=true);gob.disabled=true;setGob('prep');
   skX=l.x0;stage0=performance.now();spray=[];
   hitFlags=l.marks.map(()=>false);
   draw();
@@ -471,7 +602,7 @@ gob.addEventListener('click',function(){
       shownV=l.given.map(function(g,j){return g+(vs[j]-g)*k;});
       draw();requestAnimationFrame(anim);return;
     }
-    if(el-MORPH<16){play('slide');gob.textContent='滑行中…';}
+    if(el-MORPH<16){play('slide');setGob('run');}
     shownV=vs;
     var t=Math.min(1,(el-MORPH)/DUR);skX=l.x0+(l.x1-l.x0)*t;
     if(Math.random()<0.5)spray.push({x:SX(skX)+(Math.random()*14-7),y:SY(f(skX))-2,r:1.5+Math.random()*2,life:1});
@@ -484,14 +615,12 @@ gob.addEventListener('click',function(){
     draw();
     if(t<1){requestAnimationFrame(anim);return;}
     skX=l.x0;spray=[];sliding=false;inp.forEach(el=>el.disabled=false);
-    gob.disabled=false;gob.textContent='滑行 ▶';
+    gob.disabled=false;setGob('idle');
     var allHit=hitFlags.every(Boolean);
     if(allHit){play('level');
       hint.classList.remove('show');
-      panel.querySelector('#cardh').textContent=lvIdx===LEVELS.length-1?'全通晒！':'旗到手！';
-      panel.querySelector('#sum1').innerHTML=l.sum(vs);
-      if(lvIdx<LEVELS.length-1){nextb.disabled=false;nextb.textContent='下一關 ▶';}
-      else{nextb.disabled=true;nextb.textContent='七關全晒';}
+      panelVs=vs;
+      renderPanelText();
       if(lvIdx+1>unlocked){unlocked=Math.min(lvIdx+1,LEVELS.length-1);
         try{localStorage.setItem('skiquad_unlock',unlocked);}catch(e){}}
       panel.classList.add('show');renderTabs();}
@@ -505,7 +634,6 @@ gob.addEventListener('click',function(){
   })(performance.now());
 });
 /* ± 負號掣：手機鍵盤冇負號，手動切換目前輸入框嘅正負 */
-var negb=document.getElementById('negb');
 negb.addEventListener('mousedown',function(e){e.preventDefault();});   /* 唔畀按鈕搶 focus，鍵盤唔收起 */
 negb.addEventListener('click',function(){
   var el=activeInp&&inp.indexOf(activeInp)>=0?activeInp:inp[0];
@@ -527,6 +655,7 @@ document.getElementById('startb').addEventListener('click',function(){
 window.addEventListener('pointerdown',initAudio,{once:true});
 layout();
 loadLevel(0);
+syncLang();
 </script>
 </body>
 </html>
