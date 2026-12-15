@@ -15,6 +15,7 @@ html,body{height:100%;overflow:hidden;background:#0d1526;font-family:"Noto Sans 
 #eq input{width:86px;background:rgba(232,176,75,.08);border:none;border-bottom:3px dashed #e8b04b;color:#e8b04b;font-size:inherit;font-weight:800;text-align:center;font-family:inherit;padding:2px 4px;border-radius:8px 8px 0 0}
 #eq input:focus{outline:none;background:rgba(232,176,75,.18)}
 #eq input:disabled{opacity:.85}
+#eq input.cur{background:rgba(232,176,75,.18)}
 #eq input::-webkit-outer-spin-button,#eq input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #eq input[type=number]{appearance:textfield;-moz-appearance:textfield}
 #hbtns{margin-left:auto;display:flex;gap:8px;align-items:center}
@@ -30,7 +31,14 @@ html,body{height:100%;overflow:hidden;background:#0d1526;font-family:"Noto Sans 
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #ctl{display:flex;align-items:center;gap:14px;padding:10px 16px 14px;background:#101b30;border-top:1px solid #1c2a45}
 #tries{font-size:13px;color:#8fa6bf;white-space:nowrap}
-#negb{background:#101b30;color:#e8b04b;border:1px solid #e8b04b;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
+#pad{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:26;display:none;grid-template-columns:repeat(4,64px);gap:8px;background:#101b30;border:1px solid #2a3a55;border-bottom:none;border-radius:16px 16px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.55)}
+#pad.show{display:grid}
+#pad button{height:48px;border-radius:10px;border:1px solid #2a3a55;background:#1c2a45;color:#e8edf2;font-size:20px;font-weight:800;cursor:pointer;font-family:inherit;touch-action:manipulation}
+#pad button:active{background:#2a3a55}
+#pad .fn{color:#e8b04b;font-size:17px}
+#pad .ok{grid-column:span 2;background:#e8b04b;color:#0d1526;border-color:#e8b04b}
+#pad .zero{grid-column:span 2}
+@media (max-width:520px){#pad{grid-template-columns:repeat(4,58px);gap:7px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}#pad button{height:44px;font-size:18px}}
 #gob{margin-left:auto;background:#e8b04b;color:#0d1526;border:none;border-radius:8px;padding:9px 26px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
 #gob:disabled{opacity:.45;cursor:default}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:rgba(13,21,38,.92);border:1px solid #2a3a55;border-radius:10px;padding:8px 16px;font-size:13px;color:#e8edf2;max-width:92%;text-align:center;pointer-events:none;transition:opacity .3s;opacity:0}
@@ -100,10 +108,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   </div>
   <div id="ctl">
     <span id="tries">試滑 0 / 3</span>
-    <button id="negb" title="切換正負號" data-i18n="neg">± 負號</button>
     <button id="gob">滑行 ▶</button>
   </div>
 </div>
+<div id="pad"></div>
 <div id="start"><div class="card">
   <button id="langb2" title="Switch to English">EN</button>
   <h1 data-i18n="sTitle">雪道二次方 ⛷</h1>
@@ -133,7 +141,6 @@ const I18N={
   s5:'💡 隨時可以攞<b>紙同筆</b>計吓，唔使淨係靠眼估。',
   start:'開始 ▶',
   tries:(a,b)=>'試滑 '+a+' / '+b,
-  neg:'± 負號', negTitle:'切換正負號',
   gob:'滑行 ▶', gobPrep:'準備…', gobRun:'滑行中…',
   again:'再玩一次', next:'下一關 ▶', nextDone:'全部完成',
   flag:'旗到手！', allClear:'全通晒！',
@@ -152,7 +159,6 @@ const I18N={
   s5:'💡 Tip: feel free to use <b>paper and pencil</b> — you don\'t have to guess by eye.',
   start:'Start ▶',
   tries:(a,b)=>'Runs '+a+' / '+b,
-  neg:'± Sign', negTitle:'Toggle sign',
   gob:'Ski ▶', gobPrep:'Shaping…', gobRun:'Skiing…',
   again:'Replay', next:'Next level ▶', nextDone:'All 10 done',
   flag:'Flag captured!', allClear:'All clear!',
@@ -358,9 +364,12 @@ const eq=document.getElementById('eq'),lvb=document.getElementById('lvb'),
       gob=document.getElementById('gob'),hint=document.getElementById('hint'),
       tries=document.getElementById('tries'),panel=document.getElementById('panel'),
       nextb=document.getElementById('nextb'),tabs=document.getElementById('tabs'),
-      mute=document.getElementById('mute'),negb=document.getElementById('negb'),
+      mute=document.getElementById('mute'),
       langb=document.getElementById('langb'),langb2=document.getElementById('langb2');
-let inp=[],activeInp=null;   // 當前關卡嘅輸入框；最後 focus 嗰個（畀 ± 掣用）
+let inp=[],activeInp=null;   // 當前關卡嘅輸入框；最後揀嗰個（內建鍵盤嘅輸入目標）
+/* 手機（粗指標裝置）：輸入框 readonly 擋 OS 鍵盤，改用內建 #pad（有負號＋小數點） */
+const COARSE=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+const pad=document.getElementById('pad');
 
 /* ---------- 音效：hins-game 驗證過嘅合成引擎 ---------- */
 var SR=44100,RAW={},BUF={},actx=null,master=null,muted=false;
@@ -523,7 +532,6 @@ function syncLang(){
   document.querySelectorAll('[data-i18n-html]').forEach(function(el){el.innerHTML=d[el.getAttribute('data-i18n-html')];});
   [langb,langb2].forEach(function(b){b.textContent=d.langBtn;b.title=d.langTitle;});
   mute.textContent=muted?d.muteOff:d.muteOn;
-  negb.textContent=d.neg;negb.title=d.negTitle;
   setGob(gobPhase);
   renderTries();
   if(panelVs!==null&&panel.classList.contains('show'))renderPanelText();
@@ -571,8 +579,13 @@ function loadLevel(i){
   eq.innerHTML=html;
   inp=l.inputs.map((c,j)=>document.getElementById('cs'+j));
   inp.forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter')gob.click();});});
-  /* 手機鍵盤無負號：記錄最後輸入嘅框，撳 ± 就切換佢嘅正負 */
-  inp.forEach(function(el){el.addEventListener('focus',function(){activeInp=el;});});
+  /* 手機：readonly 擋 OS 鍵盤；focus（撳空格）彈出內建鍵盤 */
+  inp.forEach(function(el){
+    el.readOnly=COARSE;
+    var pick=function(){activeInp=el;showPad();};
+    el.addEventListener('focus',pick);
+    el.addEventListener('click',pick);   /* headless／部分環境 focus 事件唔 fire，click 補底 */
+  });
   activeInp=inp[0];
   renderTries();
   gob.disabled=false;setGob('idle');
@@ -583,6 +596,7 @@ function loadLevel(i){
 gob.addEventListener('click',function(){
   initAudio();if(actx&&actx.state==='suspended')actx.resume();
   if(sliding)return;
+  hidePad();
   var l=L(),vs=inp.map(el=>parseFloat(el.value));
   if(vs.some(v=>isNaN(v))){showHint(D().fillAll);inp[vs.findIndex(v=>isNaN(v))].focus();return;}
   vs=vs.map((v,j)=>Math.max(l.inputs[j].min,Math.min(l.inputs[j].max,v)));
@@ -633,18 +647,44 @@ gob.addEventListener('click',function(){
     draw();
   })(performance.now());
 });
-/* ± 負號掣：手機鍵盤冇負號，手動切換目前輸入框嘅正負 */
-negb.addEventListener('mousedown',function(e){e.preventDefault();});   /* 唔畀按鈕搶 focus，鍵盤唔收起 */
-negb.addEventListener('click',function(){
+/* ---------- 內建數字鍵盤（手機）：撳空格彈出，直接輸入，唔靠 OS 鍵盤 ---------- */
+function buildPad(){
+  pad.innerHTML='';
+  [['7'],['8'],['9'],['⌫','fn'],['4'],['5'],['6'],['±','fn'],['1'],['2'],['3'],['.','fn'],['0','zero'],['✓','ok']].forEach(function(k){
+    var b=document.createElement('button');
+    b.textContent=k[0];
+    if(k[1])b.className=k[1];
+    b.addEventListener('pointerdown',function(e){e.preventDefault();});   /* 唔搶 focus，輸入框標記唔甩 */
+    b.addEventListener('click',function(){padKey(k[0]);});
+    pad.appendChild(b);
+  });
+}
+function padKey(k){
   var el=activeInp&&inp.indexOf(activeInp)>=0?activeInp:inp[0];
   if(!el||el.disabled)return;
   play('tap');
-  var raw=el.value.trim();
-  if(raw==='')el.value='-';
-  else if(raw==='-')el.value='';
-  else if(raw.charAt(0)==='-')el.value=raw.slice(1);
-  else el.value='-'+raw;
-  el.focus();
+  var v=el.value;
+  if(k==='⌫')v=v.slice(0,-1);
+  else if(k==='±')v=v.charAt(0)==='-'?v.slice(1):(v===''?'-':'-'+v);
+  else if(k==='✓'){hidePad();el.blur();return;}
+  else{
+    if(k==='.'&&(v.indexOf('.')>=0||v===''))return;   // 小數點一個就夠；空格先撳 . 唔入
+    v+=k;
+    if(v.replace('-','').replace('.','').length>6)return;   // 防痴線長度
+  }
+  el.value=v;
+}
+function showPad(){
+  if(!COARSE)return;   // 桌面直接打字，唔使鍵盤
+  buildPad();pad.classList.add('show');
+  inp.forEach(function(el){el.classList.toggle('cur',el===activeInp);});
+}
+function hidePad(){pad.classList.remove('show');inp.forEach(function(el){el.classList.remove('cur');});}
+/* 撳鍵盤以外嘅地方（雪道、掣、空白位）就收起 */
+document.addEventListener('pointerdown',function(e){
+  if(!pad.classList.contains('show'))return;
+  if(pad.contains(e.target)||inp.indexOf(e.target)>=0)return;
+  hidePad();
 });
 document.getElementById('again').addEventListener('click',function(){play('tap');loadLevel(lvIdx);});
 nextb.addEventListener('click',function(){if(!nextb.disabled){play('tap');loadLevel(Math.min(lvIdx+1,LEVELS.length-1));}});
