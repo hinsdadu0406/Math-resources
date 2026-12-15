@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圓形：條件未齊，定理唔開鎖｜數尖 Math Gym</title>
+<style>
+  :root{
+    --paper:#F4F0E7; --navy:#002050; --red:#66101F; --gold:#E3BF53; --ink:#1C1A17;
+    --muted:#6E675C; --card:#FFFDF8; --line:#E3DAC7; --gold-bg:#FBF3DA;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper); color:var(--ink); overflow-x:hidden;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+    line-height:1.55;
+  }
+  .topbar{
+    background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:space-between;
+    gap:8px 16px; flex-wrap:wrap; padding:12px 20px;
+  }
+  .topbar h1{
+    margin:0; font-family:"Noto Serif TC","Songti TC","PMingLiU","Source Han Serif TC",serif;
+    font-weight:800; font-size:clamp(20px,2.4vw,29px); letter-spacing:.02em; line-height:1.25;
+  }
+  .topbar .brand{
+    color:var(--gold); font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    font-weight:800; font-size:clamp(15px,1.8vw,23px); white-space:nowrap; letter-spacing:.02em;
+  }
+  .subbar{max-width:1120px; margin:0 auto; padding:10px 22px 0; color:var(--muted); font-size:14px;}
+  .layout{
+    max-width:1120px; margin:0 auto; padding:12px 22px 28px;
+    display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); gap:18px; align-items:start;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 8px 24px rgba(28,26,23,.06); padding:14px; min-width:0;
+  }
+  .fig-card{display:flex; flex-direction:column; gap:8px;}
+  .fig-wrap{background:#fff; border-radius:12px; border:1px solid #EFE8DA; padding:2px 4px;}
+  svg#fig{display:block; width:100%; height:auto; touch-action:pan-y; user-select:none; -webkit-user-select:none;}
+  #hitC{touch-action:none;}
+  .readout{display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; padding:2px 4px 0; font-size:15px;}
+  .ro{display:inline-flex; align-items:center; gap:7px; white-space:nowrap;}
+  .ro .sw{display:inline-block; width:13px; height:13px; border-radius:50%;}
+  .ro .sw-c{border:3px solid var(--gold);}
+  .ro .sw-o{border:3px solid var(--red);}
+  .ro b{font-weight:800; font-size:17px;}
+  .ro.warn b{color:var(--red);}
+  .fig-note{min-height:22px; font-size:14px; color:var(--muted); padding:0 4px;}
+  .fig-note.warn{color:var(--red); font-weight:600;}
+
+  .qbox{
+    background:#F7F2E6; border:1px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:10px;
+    display:flex; justify-content:space-between; align-items:center; gap:6px 10px; flex-wrap:wrap;
+  }
+  .qtext{font-size:17px; font-weight:700;}
+  .qmeta{font-size:13px; color:var(--muted); white-space:nowrap;}
+  .scorebar{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:9px;}
+  .chip{
+    font-size:13px; background:#fff; border:1px solid var(--line); border-radius:999px;
+    padding:3px 11px; color:var(--muted);
+  }
+  .chip b{color:var(--navy); font-size:14px;}
+  .step-title{font-size:16px; font-weight:800; margin:10px 0 8px;}
+  .cond-list{display:flex; flex-direction:column; gap:8px;}
+  .cond{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff;
+    border:1.5px solid var(--line); border-radius:11px; padding:10px 12px; font:inherit; font-size:15px;
+    color:var(--ink); cursor:pointer; transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .cond .box{
+    flex:0 0 auto; width:21px; height:21px; border-radius:50%; border:2px solid #B9AE97;
+    display:grid; place-items:center; font-size:13px; line-height:1; color:transparent;
+    background:#fff; transition:all .15s;
+  }
+  .cond[aria-checked="true"]{border-color:var(--gold); background:var(--gold-bg); box-shadow:0 0 0 2px rgba(227,191,83,.22);}
+  .cond[aria-checked="true"] .box{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .cond:disabled{opacity:.62; cursor:default;}
+  .btn{
+    display:block; width:100%; border:0; border-radius:11px; padding:11px 16px; font:inherit; font-weight:700;
+    font-size:15px; cursor:pointer; transition:filter .15s;
+  }
+  .btn.primary{background:var(--navy); color:#fff;}
+  .btn.primary:hover:not(:disabled){filter:brightness(1.18);}
+  .btn:disabled{background:#D8D1C2; color:#8C8578; cursor:not-allowed;}
+  #btnVerify{margin-top:10px;}
+
+  .fb{display:none; font-size:14px; line-height:1.62; border-radius:10px; padding:8px 11px; margin-top:9px;}
+  .fb.show{display:block;}
+  .fb.bad{background:#FBEBEC; border:1px solid #EBC3C7; color:#5A0E1B;}
+  .fb.good{background:#E9EEF6; border:1px solid #BFCBE0; color:#002050;}
+  .fb.note{background:#FBF5E2; border:1px solid #EBD9A6; color:#5C4A12;}
+
+  .lock{
+    border-radius:12px; padding:10px 12px; margin-top:12px; display:flex; gap:10px; align-items:center;
+    border:1.5px solid var(--line); background:#F7F2E6; color:var(--muted);
+  }
+  .lk-ico{
+    flex:0 0 auto; display:grid; place-items:center; width:36px; height:36px; border-radius:50%;
+    background:#fff; border:1px solid var(--line); color:#8C8578;
+  }
+  .lk-body{min-width:0;}
+  .lk-main{font-weight:800; font-size:15px; line-height:1.35;}
+  .lk-sub{font-size:12.5px; line-height:1.5;}
+  .lk-sub:empty{display:none;}
+  .lk-formula{display:none; color:var(--gold); font-weight:800; font-size:18px; letter-spacing:.02em; line-height:1.4; font-family:"Noto Serif TC","Songti TC",serif;}
+  .lock.open{background:var(--red); border-color:var(--red); color:#fff;}
+  .lock.open .lk-ico{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3); color:var(--gold);}
+  .lock.open .lk-formula{display:block;}
+  .lock.open .lk-sub{display:none;}
+
+  .answer-row{display:flex; align-items:stretch; gap:8px; margin-top:8px;}
+  .answer-row input{
+    flex:1; min-width:0; font:inherit; font-size:17px; padding:10px 12px; border-radius:11px;
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+  }
+  .answer-row input:disabled{background:#F1ECE0; color:#9A9384;}
+  .answer-row .deg{display:grid; place-items:center; font-size:18px; font-weight:700; color:var(--muted);}
+  .answer-row .btn{width:auto; flex:0 0 auto; margin:0; padding:10px 16px;}
+
+  .stats{margin-top:14px; border-top:1px dashed var(--line); padding-top:9px;}
+  .stats h3{font-size:13.5px; margin:0 0 5px; color:var(--muted); font-weight:700; letter-spacing:.03em;}
+  .stat-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .stat-table th{font-weight:600; color:var(--muted); text-align:left; padding:4px 4px; border-bottom:1px solid var(--line);}
+  .stat-table th.num, .stat-table td.num{text-align:center; width:52px;}
+  .stat-table td{padding:5px 4px; border-bottom:1px solid #F0EADD;}
+  .stat-table tr.hot td{background:var(--gold-bg);}
+  .tag-hot{
+    display:inline-block; margin-left:6px; background:var(--gold); color:var(--ink);
+    font-size:11px; font-weight:800; border-radius:999px; padding:1px 7px; vertical-align:1px;
+  }
+  .stats-summary{font-size:12.5px; color:var(--muted); margin-top:6px;}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr; padding:12px 12px 24px; gap:14px;}
+    .subbar{padding:9px 14px 0;}
+    .topbar{padding:11px 14px;}
+    .card{padding:12px;}
+    .qtext{font-size:16px;}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>圓形：條件未齊，定理唔開鎖</h1>
+  <div class="brand">數尖 Math Gym</div>
+</header>
+<div class="subbar">拖動 C 點：先檢查條件，條件齊先開鎖</div>
+
+<main class="layout">
+  <section class="card fig-card">
+    <div class="fig-wrap">
+      <svg id="fig" viewBox="0 0 460 440" role="img" aria-label="圓上 A、B、C 三點，O 為圓心，C 點可拖動"></svg>
+    </div>
+    <div class="readout">
+      <span class="ro" id="roACB"><i class="sw sw-c"></i>∠ACB = <b id="valACB">—</b></span>
+      <span class="ro" id="roAOB"><i class="sw sw-o"></i>∠AOB = <b id="valAOB">?</b></span>
+    </div>
+    <div class="fig-note" id="figNote">拖動 C：角度即時更新；條件失效時，定理會即刻鎖返。</div>
+  </section>
+
+  <section class="card play-card">
+    <div class="qbox">
+      <div class="qtext" id="qText"></div>
+      <div class="qmeta">第 <b id="qNo">1</b> 題</div>
+    </div>
+    <div class="scorebar">
+      <span class="chip">分數 <b id="scoreVal">0</b></span>
+      <span class="chip">連續答啱 <b id="streakVal">0</b></span>
+    </div>
+
+    <div class="step-title">第一步：邊啲條件成立？</div>
+    <div class="cond-list" id="condList"></div>
+    <button type="button" class="btn primary" id="btnVerify" disabled>檢查條件</button>
+    <div class="fb" id="condFb" role="status"></div>
+
+    <div class="lock" id="lockBanner">
+      <span class="lk-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+          <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+        </svg>
+      </span>
+      <div class="lk-body">
+        <div class="lk-main" id="lockTitle">條件未齊，定理未開鎖</div>
+        <div class="lk-formula">∠AOB = 2∠ACB</div>
+        <div class="lk-sub" id="lockSub">先剔選成立嘅條件，再按「檢查條件」。</div>
+      </div>
+    </div>
+
+    <div class="step-title" style="margin-top:12px;">第二步：先計角度</div>
+    <div class="answer-row">
+      <input id="ansInput" type="number" inputmode="numeric" step="1" placeholder="未開鎖" aria-label="輸入角度" disabled>
+      <span class="deg">°</span>
+      <button type="button" class="btn primary" id="btnSubmit" disabled>提交</button>
+    </div>
+    <div class="fb" id="ansFb" role="status"></div>
+
+    <div class="stats">
+      <h3>條件紀錄</h3>
+      <table class="stat-table">
+        <thead><tr><th>條件</th><th class="num">漏選</th><th class="num">錯剔</th></tr></thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+      <div class="stats-summary" id="statsSummary">暫未有條件漏選紀錄</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 基本設定 ---------- */
+  var CX = 230, CY = 222, R = 150, O = [CX, CY];
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function(id){ return document.getElementById(id); };
+
+  var CONDITIONS = {
+    c1: { label: 'A、B、C 都喺圓上', short: 'A、B、C 喺圓上' },
+    c2: { label: 'O 係圓心', short: 'O 係圓心' },
+    c3: { label: '∠AOB 同 ∠ACB 對同一弧 AB', short: '對同一弧 AB' },
+    c4: { label: 'AB 係直徑', short: 'AB 係直徑' }
+  };
+
+  var state = {
+    theta: 140, rot: 0, phiA: 200, phiB: 340, phiC: 90,
+    given: 'C', givVal: 70, ansVal: 140,
+    ticks: {}, validated: false, solved: false, attempts: 0, qFailed: false,
+    score: 0, streak: 0, qNo: 0,
+    _unlocked: false,
+    stats: { c1:{miss:0,wrong:0}, c2:{miss:0,wrong:0}, c3:{miss:0,wrong:0}, c4:{miss:0,wrong:0} }
+  };
+  var nextTimer = null;
+  var dragging = false;
+
+  function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+  function norm360(a){ a = a % 360; return a < 0 ? a + 360 : a; }
+  function angOf(dx,dy){ return Math.atan2(-dy, dx) * 180 / Math.PI; }
+  function ptAt(deg){
+    var r = deg * Math.PI / 180;
+    return [CX + R * Math.cos(r), CY - R * Math.sin(r)];
+  }
+  function angleAt(V,P,Q){
+    var ax = P[0]-V[0], ay = P[1]-V[1], bx = Q[0]-V[0], by = Q[1]-V[1];
+    var d = (ax*bx + ay*by) / ((Math.hypot(ax,ay) || 1e-9) * (Math.hypot(bx,by) || 1e-9));
+    d = Math.max(-1, Math.min(1, d));
+    return Math.acos(d) * 180 / Math.PI;
+  }
+  function cross(ax,ay,bx,by){ return ax*by - ay*bx; }
+  function dAng(a,b){ return ((a - b + 540) % 360) - 180; }
+
+  /* ---------- 建立 SVG ---------- */
+  var svg = $('fig');
+  function mk(tag, attrs){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    svg.appendChild(e);
+    return e;
+  }
+  mk('circle', { cx: CX, cy: CY, r: R, fill: '#fff', stroke: '#002050', 'stroke-width': 3.5 });
+  var wO = mk('path', { fill: 'rgba(102,16,31,.10)' });
+  var wC = mk('path', { fill: 'rgba(227,191,83,.22)' });
+  var lineOA = mk('line', { stroke: '#66101F', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  var lineOB = mk('line', { stroke: '#66101F', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  var lineAB = mk('line', { stroke: '#1C1A17', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  var lineAC = mk('line', { stroke: '#1C1A17', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  var lineBC = mk('line', { stroke: '#1C1A17', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  var pathO = mk('path', { fill: 'none', stroke: '#66101F', 'stroke-width': 3.5, 'stroke-linecap': 'round' });
+  var pathC = mk('path', { fill: 'none', stroke: '#E3BF53', 'stroke-width': 3.5, 'stroke-linecap': 'round' });
+  var haloC = mk('circle', { r: 12, fill: 'none', stroke: '#E3BF53', 'stroke-width': 2, 'stroke-dasharray': '3 4', 'pointer-events': 'none' });
+  var dotA = mk('circle', { r: 7, fill: '#E3BF53', stroke: '#1C1A17', 'stroke-width': 1.5 });
+  var dotB = mk('circle', { r: 7, fill: '#E3BF53', stroke: '#1C1A17', 'stroke-width': 1.5 });
+  var dotC = mk('circle', { r: 7, fill: '#E3BF53', stroke: '#1C1A17', 'stroke-width': 1.5 });
+  var dotO = mk('circle', { r: 6.5, fill: '#66101F' });
+
+  function mkLabel(fill){
+    return mk('text', {
+      'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-family': '"Noto Serif TC","Songti TC","PMingLiU",serif',
+      'font-size': 22, 'font-weight': 800, fill: fill,
+      stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'stroke-linejoin': 'round',
+      'pointer-events': 'none'
+    });
+  }
+  var textA = mkLabel('#1C1A17');
+  var textB = mkLabel('#1C1A17');
+  var textC = mkLabel('#1C1A17');
+  var textO = mkLabel('#66101F');
+  textA.textContent = 'A'; textB.textContent = 'B'; textC.textContent = 'C'; textO.textContent = 'O';
+
+  var hitC = mk('circle', { id: 'hitC', r: 32, fill: 'rgba(0,0,0,0)', cursor: 'grab', 'pointer-events': 'all' });
+
+  /* ---------- 幾何 ---------- */
+  function geom(){
+    var A = ptAt(norm360(state.phiA)), B = ptAt(norm360(state.phiB)), C = ptAt(norm360(state.phiC));
+    var acb = Math.round(angleAt(C, A, B));
+    var aob = Math.round(angleAt(O, A, B));
+    var sC = cross(B[0]-A[0], B[1]-A[1], C[0]-A[0], C[1]-A[1]);
+    var sO = cross(B[0]-A[0], B[1]-A[1], O[0]-A[0], O[1]-A[1]);
+    return { A: A, B: B, C: C, acb: acb, aob: aob, sameArc: sC * sO > 0 };
+  }
+  function arcData(V, P, Q, r){
+    var a1 = angOf(P[0]-V[0], P[1]-V[1]);
+    var a2 = angOf(Q[0]-V[0], Q[1]-V[1]);
+    var diff = ((a2 - a1 + 540) % 360) - 180;
+    if (Math.abs(diff) < 0.8) return { d: '', wd: '' };
+    var n = Math.max(6, Math.round(Math.abs(diff) / 4));
+    var d = '', pts = [];
+    for (var i = 0; i <= n; i++){
+      var a = (a1 + diff * i / n) * Math.PI / 180;
+      var x = (V[0] + r * Math.cos(a)).toFixed(1);
+      var y = (V[1] - r * Math.sin(a)).toFixed(1);
+      d += (i ? ' L' : 'M') + x + ' ' + y;
+      pts.push(x + ' ' + y);
+    }
+    return { d: d, wd: 'M' + V[0] + ' ' + V[1] + ' L' + pts.join(' L') + ' Z' };
+  }
+  function labelOut(P, dist){
+    var dx = P[0]-CX, dy = P[1]-CY, len = Math.hypot(dx,dy) || 1;
+    return [P[0] + dx/len*dist, P[1] + dy/len*dist];
+  }
+  function labelForC(phiC, phiA, phiB, dist){
+    var r = phiC * Math.PI / 180;
+    var x = CX + (R + dist) * Math.cos(r), y = CY - (R + dist) * Math.sin(r);
+    var tx = -Math.sin(r), ty = -Math.cos(r);
+    var shift = 0;
+    var arr = [phiA, phiB];
+    for (var i = 0; i < arr.length; i++){
+      var d = dAng(phiC, arr[i]);
+      var abs = Math.abs(d);
+      if (abs < 26){
+        var need = (26 - abs) * 1.5;
+        shift += (d >= 0 ? 1 : -1) * need;
+      }
+    }
+    return [x + tx*shift, y + ty*shift];
+  }
+  function setLine(el, P, Q){
+    el.setAttribute('x1', P[0]); el.setAttribute('y1', P[1]);
+    el.setAttribute('x2', Q[0]); el.setAttribute('y2', Q[1]);
+  }
+  function setXY(el, x, y){ el.setAttribute('cx', x); el.setAttribute('cy', y); }
+  function setTxt(el, pos, s){ el.setAttribute('x', pos[0].toFixed(1)); el.setAttribute('y', pos[1].toFixed(1)); if (s !== undefined) el.textContent = s; }
+
+  /* ---------- 條件按鈕 ---------- */
+  var condList = $('condList');
+  var condBtns = {}, condBtnsMap = {};
+  Object.keys(CONDITIONS).forEach(function(id){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cond'; b.dataset.id = id;
+    b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', 'false');
+    var box = document.createElement('span'); box.className = 'box'; box.textContent = '✓';
+    var txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = CONDITIONS[id].label;
+    b.appendChild(box); b.appendChild(txt);
+    b.addEventListener('click', function(){
+      if (state.solved) return;
+      if (state.ticks[id]) delete state.ticks[id]; else state.ticks[id] = true;
+      state.validated = false;
+      clearCondMsg();
+      render();
+    });
+    condBtns[id] = b; condBtnsMap[id] = b;
+    condList.appendChild(b);
+  });
+
+  /* ---------- 訊息 ---------- */
+  var condFb = $('condFb'), ansFb = $('ansFb');
+  function showMsg(el, html, type){ el.className = 'fb show ' + type; el.innerHTML = html; }
+  function clearMsg(el){ el.className = 'fb'; el.innerHTML = ''; }
+  function showCondMsg(html, type){ showMsg(condFb, html, type); }
+  function clearCondMsg(){ clearMsg(condFb); }
+  function showAnsMsg(html, type){ showMsg(ansFb, html, type); }
+  function clearAnsMsg(){ clearMsg(ansFb); }
+
+  /* ---------- 狀態判斷 ---------- */
+  function truthSet(sameArc){
+    var s = { c1: true, c2: true };
+    if (sameArc) s.c3 = true;
+    return s;
+  }
+  function sameKeys(ticks, truth){
+    var a = Object.keys(ticks), b = Object.keys(truth);
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (!truth[a[i]]) return false;
+    return true;
+  }
+  function isUnlocked(g){
+    return state.validated && g.sameArc && sameKeys(state.ticks, truthSet(g.sameArc));
+  }
+  function lockedReason(g){
+    if (!state.validated) return '先剔選成立嘅條件，再按「檢查條件」。';
+    if (!g.sameArc) return 'C 而家喺 AB 另一邊（細弧）：∠ACB 同 ∠AOB 唔對同一弧 AB，定理鎖住。';
+    if (!state.ticks.c3) return '「∠AOB 同 ∠ACB 對同一弧 AB」而家成立，剔返佢再按「檢查條件」。';
+    return '條件未齊，再檢查吓。';
+  }
+
+  /* ---------- 出題 ---------- */
+  function shuffle(arr){
+    for (var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function newQuestion(){
+    clearTimeout(nextTimer);
+    var k = randInt(52, 74);          // 圓周角（整數），2k 為圓心角
+    state.theta = 2 * k;
+    state.rot = randInt(-16, 16);
+    var rawA = 270 - state.theta / 2 + state.rot;
+    var rawB = 270 + state.theta / 2 + state.rot;
+    state.phiA = norm360(rawA);
+    state.phiB = norm360(rawB);
+    var lo = rawB + 30, hi = rawA + 330;
+    state.phiC = norm360(lo + Math.random() * (hi - lo));
+    state.given = Math.random() < 0.5 ? 'C' : 'O';
+    state.givVal = state.given === 'C' ? state.theta / 2 : state.theta;
+    state.ansVal = state.given === 'C' ? state.theta : state.theta / 2;
+    state.ticks = {}; state.validated = false; state.solved = false;
+    state.attempts = 0; state.qFailed = false; state._unlocked = false;
+    state.qNo++;
+    var order = shuffle(Object.keys(CONDITIONS));
+    order.forEach(function(id){ condList.appendChild(condBtnsMap[id]); });
+    clearCondMsg(); clearAnsMsg();
+    ansInput.value = '';
+    ansInput.disabled = true; btnSubmit.disabled = true;
+    render();
+  }
+
+  /* ---------- 繪圖更新 ---------- */
+  var roACB = $('roACB'), roAOB = $('roAOB');
+  var valACB = $('valACB'), valAOB = $('valAOB'), figNote = $('figNote');
+
+  function updateFigure(g){
+    var A = g.A, B = g.B, C = g.C;
+    setLine(lineOA, O, A); setLine(lineOB, O, B);
+    setLine(lineAB, A, B); setLine(lineAC, A, C); setLine(lineBC, B, C);
+    var ao = arcData(O, A, B, 36), ac = arcData(C, A, B, 30);
+    pathO.setAttribute('d', ao.d); wO.setAttribute('d', ao.wd);
+    pathC.setAttribute('d', ac.d); wC.setAttribute('d', ac.wd);
+    setXY(dotA, A[0], A[1]); setXY(dotB, B[0], B[1]); setXY(dotC, C[0], C[1]); setXY(dotO, O[0], O[1]);
+    setXY(haloC, C[0], C[1]); setXY(hitC, C[0], C[1]);
+    setTxt(textA, labelOut(A, 25));
+    setTxt(textB, labelOut(B, 25));
+    setTxt(textC, labelForC(norm360(state.phiC), norm360(state.phiA), norm360(state.phiB), 27));
+    var ua = [(A[0]-CX)/R, (A[1]-CY)/R], ub = [(B[0]-CX)/R, (B[1]-CY)/R];
+    var bx = ua[0] + ub[0], by = ua[1] + ub[1], bl = Math.hypot(bx, by) || 1;
+    setTxt(textO, [CX + bx/bl*20, CY + by/bl*20]);
+  }
+
+  /* ---------- 畫面更新 ---------- */
+  var qText = $('qText'), qNoEl = $('qNo'), scoreEl = $('scoreVal'), streakEl = $('streakVal');
+  var lockBanner = $('lockBanner'), lockTitle = $('lockTitle'), lockSub = $('lockSub');
+  var btnVerify = $('btnVerify'), ansInput = $('ansInput'), btnSubmit = $('btnSubmit');
+  var statsBody = $('statsBody'), statsSummary = $('statsSummary');
+
+  function answerSentence(){
+    return state.given === 'C'
+      ? '∠AOB = 2 × ' + state.givVal + '° = ' + state.ansVal + '°'
+      : '∠ACB = ' + state.givVal + '° ÷ 2 = ' + state.ansVal + '°';
+  }
+
+  function renderStats(){
+    var ids = ['c1','c2','c3','c4'], maxM = 0, html = '';
+    ids.forEach(function(id){ maxM = Math.max(maxM, state.stats[id].miss); });
+    ids.forEach(function(id){
+      var s = state.stats[id];
+      var hot = maxM > 0 && s.miss === maxM;
+      html += '<tr class="' + (hot ? 'hot' : '') + '"><td>' + CONDITIONS[id].short +
+        (hot ? '<span class="tag-hot">最常漏</span>' : '') + '</td>' +
+        '<td class="num">' + (s.miss || '') + '</td><td class="num">' + (s.wrong || '') + '</td></tr>';
+    });
+    statsBody.innerHTML = html;
+    if (maxM > 0){
+      var tops = ids.filter(function(id){ return state.stats[id].miss === maxM; })
+                    .map(function(id){ return CONDITIONS[id].short; });
+      statsSummary.textContent = '最常漏：' + tops.join('、');
+    } else {
+      statsSummary.textContent = '暫未有條件漏選紀錄';
+    }
+  }
+
+  function render(){
+    var g = geom();
+    updateFigure(g);
+
+    var unlocked = isUnlocked(g);
+    state._unlocked = unlocked;
+    var open = unlocked || state.solved;
+
+    qText.innerHTML = state.given === 'C'
+      ? '已知 <b>∠ACB = ' + state.givVal + '°</b>，求 <b>∠AOB</b>。'
+      : '已知 <b>∠AOB = ' + state.givVal + '°</b>，求 <b>∠ACB</b>。';
+    qNoEl.textContent = state.qNo;
+    scoreEl.textContent = state.score;
+    streakEl.textContent = state.streak;
+
+    if (state.given === 'C'){
+      valACB.textContent = g.acb + '°';
+      roACB.classList.toggle('warn', Math.abs(g.acb - state.givVal) > 0.6 && !state.solved);
+      valAOB.textContent = state.solved ? g.aob + '°' : '?';
+      roAOB.classList.remove('warn');
+    } else {
+      valAOB.textContent = g.aob + '°';
+      roAOB.classList.toggle('warn', Math.abs(g.aob - state.givVal) > 0.6 && !state.solved);
+      valACB.textContent = state.solved ? g.acb + '°' : '?';
+      roACB.classList.remove('warn');
+    }
+
+    if (!g.sameArc && !state.solved){
+      figNote.textContent = 'C 而家喺 AB 另一邊（細弧）——留意：∠ACB 同 ∠AOB 仲係咪對同一弧？';
+      figNote.className = 'fig-note warn';
+    } else {
+      figNote.textContent = '拖動 C：角度即時更新；條件失效時，定理會即刻鎖返。';
+      figNote.className = 'fig-note';
+    }
+
+    Object.keys(condBtns).forEach(function(id){
+      var b = condBtns[id];
+      b.setAttribute('aria-checked', state.ticks[id] ? 'true' : 'false');
+      b.disabled = state.solved;
+    });
+    btnVerify.disabled = !Object.keys(state.ticks).length || state.solved;
+
+    lockBanner.classList.toggle('open', open);
+    lockTitle.textContent = open ? '定理已開鎖' : '條件未齊，定理未開鎖';
+    lockSub.textContent = open ? '' : lockedReason(g);
+
+    var ready = unlocked && !state.solved;
+    ansInput.disabled = !ready;
+    btnSubmit.disabled = !ready;
+    if (!ready && document.activeElement === ansInput) ansInput.blur();
+    if (!open){
+      ansInput.placeholder = '未開鎖';
+    } else if (!state.solved){
+      ansInput.placeholder = '輸入角度（°）';
+    }
+  }
+
+  /* ---------- 檢查條件 ---------- */
+  function handleVerify(){
+    if (state.solved) return;
+    var g = geom();
+    var truth = truthSet(g.sameArc);
+    var warns = [];
+    Object.keys(state.ticks).forEach(function(id){
+      if (truth[id]) return;
+      state.stats[id].wrong++;
+      if (id === 'c4'){
+        warns.push('「AB 係直徑」唔成立：AB 並冇經過圓心 O——∠AOB = ' + state.theta +
+          '°，唔係 180°，所以 AB 只係一條普通弦。');
+      }
+      if (id === 'c3'){
+        warns.push('「∠AOB 同 ∠ACB 對同一弧 AB」而家唔成立：C 已經去咗 AB 另一邊（細弧），∠ACB 對住嘅係大弧，∠AOB 對住嘅係細弧（' +
+          state.theta + '°），兩隻角唔對同一段弧。');
+      }
+    });
+    Object.keys(truth).forEach(function(id){
+      if (state.ticks[id]) return;
+      state.stats[id].miss++;
+      if (id === 'c1') warns.push('漏咗「A、B、C 都喺圓上」：A、B、C 三點都喺圓周上面。');
+      if (id === 'c2') warns.push('漏咗「O 係圓心」：OA、OB 都係半徑（長度相等），O 係圓心。');
+      if (id === 'c3') warns.push('漏咗「∠AOB 同 ∠ACB 對同一弧 AB」：兩隻角都對住 AB 同一段弧。');
+    });
+    state.validated = true;
+
+    if (warns.length){
+      showCondMsg('仲有地方要調整：<br>• ' + warns.join('<br>• '), 'bad');
+    } else if (!g.sameArc){
+      showCondMsg('你剔嘅都啱（呢個位置成立嘅只有「A、B、C 都喺圓上」同「O 係圓心」）。' +
+        '不過 C 而家喺 AB 另一邊（細弧）：∠ACB 對住大弧，∠AOB 對住細弧，唔係對同一弧 AB，所以定理仍然未開鎖。' +
+        '試吓將 C 拖返去 AB 嘅另一邊（大弧），再檢查條件。', 'note');
+    } else {
+      showCondMsg('條件齊喇：定理已開鎖！而家可以喺第二步入答案。', 'good');
+    }
+    render();
+    renderStats();
+  }
+
+  /* ---------- 提交答案 ---------- */
+  function submitAns(){
+    var g = geom();
+    if (!isUnlocked(g) || state.solved) return;
+    var raw = String(ansInput.value).trim();
+    if (raw === ''){ showAnsMsg('請輸入角度數值。', 'note'); return; }
+    var v = Number(raw);
+    if (!isFinite(v)){ showAnsMsg('請輸入數字。', 'note'); return; }
+
+    if (Math.abs(v - state.ansVal) < 0.5){
+      state.solved = true;
+      state.score++;
+      if (state.qFailed) state.streak = 0; else state.streak++;
+      showAnsMsg('答啱！' + answerSentence() + '。' +
+        (state.qFailed ? '（呢題中途錯過，連續紀錄重新計。）' : ''), 'good');
+      render();
+      clearTimeout(nextTimer);
+      nextTimer = setTimeout(newQuestion, 1700);
+      return;
+    }
+
+    state.attempts++;
+    if (!state.qFailed){ state.qFailed = true; state.streak = 0; }
+    if (state.attempts === 1){
+      showAnsMsg('未啱喎，再試：∠AOB 係圓心角，∠ACB 係同一弧 AB 上嘅圓周角——<b>圓心角 = 2 × 圓周角</b>。', 'bad');
+    } else if (state.attempts === 2){
+      showAnsMsg(state.given === 'C'
+        ? '再試：∠AOB = 2 × ∠ACB = 2 × ' + state.givVal + '° = ?'
+        : '再試：∠ACB = ∠AOB ÷ 2 = ' + state.givVal + '° ÷ 2 = ?', 'note');
+    } else {
+      state.solved = true;
+      ansInput.value = state.ansVal;
+      showAnsMsg('三次都未啱，呢題睇答案：' + answerSentence() + '。下一題再嚟。', 'note');
+      render();
+      clearTimeout(nextTimer);
+      nextTimer = setTimeout(newQuestion, 3000);
+      return;
+    }
+    render();
+  }
+
+  /* ---------- 拖動 C ---------- */
+  function toLocal(e){
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    var m = svg.getScreenCTM();
+    return m ? pt.matrixTransform(m.inverse()) : { x: CX, y: CY };
+  }
+  function afterDrag(){
+    var prev = state._unlocked;
+    var g = geom();
+    var now = isUnlocked(g);
+    if (!state.solved){
+      if (prev && !now){
+        showCondMsg('C 過咗去 AB 另一邊：條件「∠AOB 同 ∠ACB 對同一弧 AB」即刻失效，定理鎖返！' +
+          '要拖返去原本嗰邊，定理先會再開鎖。', 'bad');
+      } else if (!prev && now && state.validated){
+        showCondMsg('C 返到原本嗰邊：條件重新成立，定理再次開鎖。', 'good');
+      }
+    }
+    render();
+  }
+
+  hitC.addEventListener('pointerdown', function(e){
+    if (state.solved) return;
+    e.preventDefault();
+    dragging = true;
+    try { hitC.setPointerCapture(e.pointerId); } catch (err) {}
+    hitC.style.cursor = 'grabbing';
+  });
+  svg.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    e.preventDefault();
+    var p = toLocal(e);
+    var ang = Math.atan2(-(p.y - CY), p.x - CX) * 180 / Math.PI;
+    state.phiC = norm360(ang);
+    afterDrag();
+  });
+  function endDrag(e){
+    if (!dragging) return;
+    dragging = false;
+    hitC.style.cursor = 'grab';
+    try { if (e.pointerId !== undefined) hitC.releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+  hitC.addEventListener('pointerup', endDrag);
+  hitC.addEventListener('pointercancel', endDrag);
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+
+  /* ---------- 按鈕 ---------- */
+  btnVerify.addEventListener('click', handleVerify);
+  btnSubmit.addEventListener('click', submitAns);
+  ansInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); submitAns(); }
+  });
+
+  /* ---------- 開始 ---------- */
+  renderStats();
+  newQuestion();
+})();
+</script>
+</body>
+</html>

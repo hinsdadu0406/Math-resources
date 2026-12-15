@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>概率：分母縮水｜數尖 Math Gym</title>
+<style>
+  :root{
+    --paper:#F4F0E7; --navy:#002050; --red:#66101F; --gold:#E3BF53; --ink:#1C1A17;
+    --muted:#6E675C; --card:#FFFDF8; --line:#E3DAC7; --gold-bg:#FBF3DA;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper); color:var(--ink); overflow-x:hidden;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+    line-height:1.55;
+  }
+  .topbar{
+    background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:space-between;
+    gap:8px 16px; flex-wrap:wrap; padding:12px 20px;
+  }
+  .topbar h1{
+    margin:0; font-family:"Noto Serif TC","Songti TC","PMingLiU","Source Han Serif TC",serif;
+    font-weight:800; font-size:clamp(20px,2.4vw,29px); letter-spacing:.02em; line-height:1.25;
+  }
+  .topbar .brand{
+    color:var(--gold); font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    font-weight:800; font-size:clamp(15px,1.8vw,23px); white-space:nowrap; letter-spacing:.02em;
+  }
+  .subbar{max-width:1120px; margin:0 auto; padding:10px 22px 0; color:var(--muted); font-size:14px;}
+  .layout{
+    max-width:1120px; margin:0 auto; padding:12px 22px 28px;
+    display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); gap:18px; align-items:start;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 8px 24px rgba(28,26,23,.06); padding:14px; min-width:0;
+  }
+  .fig-card{display:flex; flex-direction:column; gap:10px;}
+
+  .scene-head{display:flex; justify-content:space-between; align-items:baseline; gap:4px 12px; flex-wrap:wrap; padding:2px 4px 0;}
+  .scene-head h2{
+    margin:0; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; font-weight:800;
+    font-size:clamp(17px,2vw,21px); letter-spacing:.01em;
+  }
+  .legend{font-size:13px; color:var(--muted);}
+  .legend .star-ico{color:var(--gold); font-weight:800; -webkit-text-stroke:.6px #A9852C;}
+
+  .board{min-height:250px; display:flex; flex-direction:column; justify-content:center;}
+
+  .balls{display:flex; flex-wrap:wrap; gap:17px 11px; justify-content:center; padding:18px 4px 14px;}
+  .ball{
+    width:50px; height:50px; border-radius:50%; display:grid; place-items:center; color:#fff;
+    font-weight:800; font-size:15px; position:relative; flex:0 0 auto;
+    transition:background .5s ease, box-shadow .5s ease, transform .5s ease;
+  }
+  .ball.red{background:var(--red);}
+  .ball.blue{background:var(--navy);}
+  .ball.starred{box-shadow:0 0 0 3px var(--gold), 0 3px 8px rgba(28,26,23,.12);}
+  .ball .star{
+    position:absolute; top:-7px; right:-7px; width:21px; height:21px; border-radius:50%;
+    background:var(--gold); color:var(--ink); display:grid; place-items:center; font-size:12px;
+    line-height:1; box-shadow:0 0 0 1.5px #fff;
+  }
+  .ball.gone{background:#D8D2C7; color:transparent; box-shadow:none; transform:scale(.94);}
+  .ball.gone .star{display:none;}
+  .ball.gone::after{content:"×"; position:absolute; inset:0; display:grid; place-items:center; font-size:30px; font-weight:800; line-height:1; color:#7A7368;}
+
+  .grid36{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; padding:14px 2px 10px;}
+  .cell{
+    position:relative; height:42px; border-radius:8px; background:#fff; border:1px solid var(--line);
+    display:grid; place-items:center; font-size:12px; color:var(--muted); min-width:0;
+    transition:background .4s ease, border-color .4s ease, transform .4s ease;
+  }
+  .cell.keep{background:var(--gold-bg); border-color:var(--gold); color:var(--ink); font-weight:700;}
+  .cell.gone{background:#EFE9DC; border-color:#DDD4C3; transform:scale(.96); color:transparent;}
+  .cell.gone::after{content:"×"; position:absolute; inset:0; display:grid; place-items:center; font-size:22px; font-weight:800; line-height:1; color:#8C8378;}
+
+  .pool-line{min-height:56px; padding:2px 6px 0; display:flex; flex-direction:column; gap:3px;}
+  .pool-base{font-size:14.5px; color:var(--muted);}
+  .pool-base b{color:var(--ink); font-size:16px;}
+  .pool-sub{font-size:14px; color:var(--red); font-weight:600;}
+  .pool-final{
+    font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; font-size:19px; font-weight:800;
+    color:var(--navy); letter-spacing:.01em;
+  }
+  .pool-final b{color:var(--navy);}
+
+  .qbox{
+    background:#F7F2E6; border:1px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:10px;
+    display:flex; justify-content:space-between; align-items:center; gap:6px 10px; flex-wrap:wrap;
+  }
+  .qtext{font-size:16px; font-weight:600; line-height:1.55;}
+  .qmeta{font-size:13px; color:var(--muted); white-space:nowrap;}
+  .scorebar{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:9px;}
+  .chip{
+    font-size:13px; background:#fff; border:1px solid var(--line); border-radius:999px;
+    padding:3px 11px; color:var(--muted);
+  }
+  .chip b{color:var(--navy); font-size:14px;}
+  .step-title{font-size:16px; font-weight:800; margin:10px 0 8px; line-height:1.45;}
+  .step-title .q-hint{font-size:13px; font-weight:500; color:var(--muted);}
+
+  .opt-list{display:flex; flex-direction:column; gap:8px;}
+  .opt{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff;
+    border:1.5px solid var(--line); border-radius:11px; padding:10px 12px; font:inherit; font-size:19px;
+    font-weight:800; color:var(--ink); cursor:pointer;
+    transition:border-color .15s, background .15s, box-shadow .15s, opacity .15s;
+  }
+  .opt .radio{
+    flex:0 0 auto; width:20px; height:20px; border-radius:50%; border:2px solid #B9AE97;
+    display:grid; place-items:center; font-size:12px; line-height:1; color:transparent; background:#fff;
+  }
+  .opt:hover:not(:disabled){border-color:#CFC1A4;}
+  .opt.right{border-color:var(--gold); background:var(--gold-bg); box-shadow:0 0 0 2px rgba(227,191,83,.25);}
+  .opt.right .radio{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .opt.right .radio::after{content:"✓";}
+  .opt.wrong{border-color:#E3B7BD; background:#FBEDEE; color:#7A3A43; opacity:.8;}
+  .opt.wrong .radio{border-color:#C98C95; color:#8A2E3A;}
+  .opt.wrong .radio::after{content:"×"; font-size:15px; line-height:1;}
+  .opt:disabled:not(.right):not(.wrong){opacity:.55;}
+  .opt:disabled{cursor:default;}
+
+  .btn{
+    display:block; width:100%; border:0; border-radius:11px; padding:11px 16px; font:inherit; font-weight:700;
+    font-size:15px; cursor:pointer; transition:filter .15s;
+  }
+  .btn.primary{background:var(--navy); color:#fff;}
+  .btn.primary:hover:not(:disabled){filter:brightness(1.18);}
+  .btn:disabled{background:#D8D1C2; color:#8C8578; cursor:not-allowed;}
+
+  .fb{display:none; font-size:14px; line-height:1.62; border-radius:10px; padding:8px 11px; margin-top:9px;}
+  .fb.show{display:block;}
+  .fb.bad{background:#FBEBEC; border:1px solid #EBC3C7; color:#5A0E1B;}
+  .fb.good{background:#E9EEF6; border:1px solid #BFCBE0; color:#002050;}
+  .fb.note{background:#FBF5E2; border:1px solid #EBD9A6; color:#5C4A12;}
+
+  .lockpill{
+    display:inline-block; margin-left:8px; font-size:12px; font-weight:700; border-radius:999px;
+    padding:2px 9px; background:#EFE9DC; color:#8C8578; vertical-align:1px; white-space:nowrap;
+  }
+  .lockpill.on{background:var(--gold); color:var(--ink);}
+
+  .frac-row{display:flex; align-items:stretch; gap:6px; margin-top:6px;}
+  .frac-row input{
+    width:0; flex:1; min-width:0; text-align:center; font:inherit; font-size:17px; font-weight:700;
+    padding:10px 6px; border-radius:11px; border:1.5px solid var(--line); background:#fff; color:var(--ink);
+  }
+  .frac-row input:disabled{background:#F1ECE0; color:#9A9384;}
+  .frac-row .slash{display:grid; place-items:center; font-size:22px; font-weight:700; color:var(--muted); flex:0 0 auto; padding:0 2px;}
+  .frac-row .btn{width:auto; flex:0 0 auto; margin:0; padding:10px 14px;}
+
+  .stats{margin-top:14px; border-top:1px dashed var(--line); padding-top:9px;}
+  .stats h3{font-size:13.5px; margin:0 0 5px; color:var(--muted); font-weight:700; letter-spacing:.03em;}
+  .stat-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .stat-table th{font-weight:600; color:var(--muted); text-align:left; padding:4px 4px; border-bottom:1px solid var(--line);}
+  .stat-table th.num, .stat-table td.num{text-align:center; width:58px;}
+  .stat-table td{padding:5px 4px; border-bottom:1px solid #F0EADD;}
+  .stat-table tr.hot td{background:var(--gold-bg);}
+  .tag-hot{
+    display:inline-block; margin-left:6px; background:var(--gold); color:var(--ink);
+    font-size:11px; font-weight:800; border-radius:999px; padding:1px 7px; vertical-align:1px;
+  }
+  .stats-summary{font-size:12.5px; color:var(--muted); margin-top:6px;}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr; padding:12px 12px 24px; gap:14px;}
+    .subbar{padding:9px 14px 0;}
+    .topbar{padding:11px 14px;}
+    .card{padding:12px;}
+    .board{min-height:200px;}
+  }
+  @media (max-width:420px){
+    .ball{width:46px; height:46px; font-size:14px;}
+    .balls{gap:15px 9px;}
+    .cell{height:38px; font-size:11.5px;}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>概率：分母縮水</h1>
+  <div class="brand">數尖 Math Gym</div>
+</header>
+<div class="subbar">讀到 given that／at least：先睇清樣本空間，再計概率</div>
+
+<main class="layout">
+  <section class="card fig-card">
+    <div class="scene-head">
+      <h2 id="sceneTitle">袋入面：—</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="pool-line" id="poolLine"></div>
+  </section>
+
+  <section class="card play-card">
+    <div class="qbox">
+      <div class="qtext" id="qText"></div>
+      <div class="qmeta">第 <b id="qNo">1</b> 題</div>
+    </div>
+    <div class="scorebar">
+      <span class="chip">分數 <b id="scoreVal">0</b></span>
+      <span class="chip">連續答啱 <b id="streakVal">0</b></span>
+    </div>
+
+    <div class="step-title" id="step1Title">第一步：新分母係幾多？</div>
+    <div class="opt-list" id="optList"></div>
+    <div class="fb" id="optFb" role="status"></div>
+
+    <div class="step-title" style="margin-top:14px;">第二步：求概率（分數要約簡）<span class="lockpill" id="step2Pill">未解鎖</span></div>
+    <div class="frac-row" id="fracRow">
+      <input id="numIn" type="text" inputmode="numeric" autocomplete="off" placeholder="鎖住" aria-label="分子" disabled>
+      <span class="slash" aria-hidden="true">/</span>
+      <input id="denIn" type="text" inputmode="numeric" autocomplete="off" placeholder="鎖住" aria-label="分母" disabled>
+      <button type="button" class="btn primary" id="btnAns" disabled>提交</button>
+    </div>
+    <div class="fb" id="ansFb" role="status"></div>
+
+    <div class="stats">
+      <h3>錯題分類統計</h3>
+      <table class="stat-table">
+        <thead><tr><th>錯因</th><th class="num">次數</th></tr></thead>
+        <tbody id="catBody"></tbody>
+      </table>
+      <div class="stats-summary" id="catSummary">暫未有錯題紀錄</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var CAT_LABEL = { noshrink: '冇縮分母', complement: '補集用錯', numerator: '分子漏計' };
+
+  var state = {
+    type: 'given', upcoming: 'given',
+    nR: 6, nB: 4, nSR: 3, nSB: 2, N: 10,
+    k: 6,
+    step1Done: false, animDone: false, solved: false,
+    attempts: 0, optWrong: 0, qFailed: false,
+    score: 0, streak: 0, qNo: 0,
+    recordedCat: null,
+    cats: { noshrink: 0, complement: 0, numerator: 0 },
+    correctOpt: null, correctFrac: [1, 2]
+  };
+
+  var nextTimer = null, animTimers = [];
+
+  /* ---------- 小工具 ---------- */
+  function randInt(a, b){ return Math.floor(Math.random() * (b - a + 1)) + a; }
+  function shuffle(arr){
+    for (var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while (b){ var t = a % b; a = b; b = t; } return a || 1; }
+  function reduce(a, b){ var g = gcd(a, b); return [a / g, b / g]; }
+
+  /* ---------- DOM ---------- */
+  var board = $('board'), sceneTitle = $('sceneTitle'), legend = $('legend'), poolLine = $('poolLine');
+  var qText = $('qText'), qNoEl = $('qNo'), scoreEl = $('scoreVal'), streakEl = $('streakVal');
+  var step1Title = $('step1Title'), optList = $('optList'), optFb = $('optFb'), ansFb = $('ansFb');
+  var numIn = $('numIn'), denIn = $('denIn'), btnAns = $('btnAns'), step2Pill = $('step2Pill');
+  var catBody = $('catBody'), catSummary = $('catSummary');
+
+  function showMsg(el, html, type){ el.className = 'fb show ' + type; el.innerHTML = html; }
+  function clearMsg(el){ el.className = 'fb'; el.innerHTML = ''; }
+
+  /* ---------- 統計 ---------- */
+  function updateStats(){
+    var keys = ['noshrink', 'complement', 'numerator'];
+    var max = 0, html = '';
+    keys.forEach(function(k){ max = Math.max(max, state.cats[k]); });
+    keys.forEach(function(k){
+      var hot = max > 0 && state.cats[k] === max;
+      html += '<tr class="' + (hot ? 'hot' : '') + '"><td>' + CAT_LABEL[k] +
+        (hot ? '<span class="tag-hot">錯最多</span>' : '') + '</td><td class="num">' +
+        (state.cats[k] || '') + '</td></tr>';
+    });
+    catBody.innerHTML = html;
+    if (max > 0){
+      var tops = keys.filter(function(k){ return state.cats[k] === max; }).map(function(k){ return CAT_LABEL[k]; });
+      catSummary.textContent = '錯最多：' + tops.join('、');
+    } else {
+      catSummary.textContent = '暫未有錯題紀錄';
+    }
+  }
+  function recordCat(cat){
+    if (state.recordedCat) return;
+    state.recordedCat = cat;
+    state.cats[cat]++;
+    updateStats();
+  }
+
+  /* ---------- 板材：given that（波） ---------- */
+  function buildGivenBoard(){
+    sceneTitle.textContent = '袋入面：' + state.nR + ' 個紅波、' + state.nB + ' 個藍波';
+    legend.innerHTML = '<span class="star-ico">★</span> = 有星嘅波（紅 ' + state.nSR + ' 個、藍 ' + state.nSB + ' 個）';
+    board.innerHTML = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'balls';
+
+    function mkBall(color, starred){
+      var d = document.createElement('div');
+      d.className = 'ball ' + (color === '紅' ? 'red' : 'blue') + (starred ? ' starred' : '');
+      d.dataset.color = color;
+      d.textContent = color;
+      if (starred){
+        var s = document.createElement('span');
+        s.className = 'star'; s.textContent = '★';
+        d.appendChild(s);
+      }
+      return d;
+    }
+    var flagsR = [], flagsB = [], i;
+    for (i = 0; i < state.nR; i++) flagsR.push(i < state.nSR);
+    for (i = 0; i < state.nB; i++) flagsB.push(i < state.nSB);
+    shuffle(flagsR); shuffle(flagsB);
+    for (i = 0; i < state.nR; i++) wrap.appendChild(mkBall('紅', flagsR[i]));
+    for (i = 0; i < state.nB; i++) wrap.appendChild(mkBall('藍', flagsB[i]));
+    board.appendChild(wrap);
+  }
+  function animateBalls(){
+    var balls = Array.prototype.slice.call(board.querySelectorAll('.ball.blue'));
+    var total = state.N, remain = total, n = balls.length;
+    poolLine.innerHTML = '<span class="pool-base">全部可能結果：<b>' + remain + '</b> 個…… 逐個睇係咪紅波</span>';
+    balls.forEach(function(b, i){
+      var t = setTimeout(function(){
+        b.classList.add('gone');
+        remain--;
+        poolLine.innerHTML = '<span class="pool-base">全部可能結果：<b>' + remain + '</b> 個…… 唔係紅波嘅逐個剔走</span>';
+        if (i === n - 1){
+          var t2 = setTimeout(function(){
+            poolLine.innerHTML = '<span class="pool-sub">已知抽到紅波（given that）→ 藍波 ' + state.nB + ' 個全部剔走</span>' +
+              '<span class="pool-final">樣本空間：<b>' + total + ' → ' + state.nR + '</b></span>';
+            state.animDone = true;
+            renderControls();
+          }, 440);
+          animTimers.push(t2);
+        }
+      }, 170 + i * 175);
+      animTimers.push(t);
+    });
+  }
+
+  /* ---------- 板材：at least（骰仔格仔） ---------- */
+  function buildAtLeastBoard(){
+    sceneTitle.textContent = '擲兩粒公平骰仔（6 × 6 = 36 個結果）';
+    legend.textContent = '格仔 a·b = 第一粒 a 點、第二粒 b 點';
+    board.innerHTML = '';
+    var grid = document.createElement('div');
+    grid.className = 'grid36';
+    for (var i = 1; i <= 6; i++){
+      for (var j = 1; j <= 6; j++){
+        var c = document.createElement('div');
+        c.className = 'cell';
+        c.textContent = i + '·' + j;
+        c.dataset.hit = (i === state.k || j === state.k) ? '1' : '0';
+        grid.appendChild(c);
+      }
+    }
+    board.appendChild(grid);
+  }
+  function animateCells(){
+    var cells = Array.prototype.slice.call(board.querySelectorAll('.cell'));
+    var hit = cells.filter(function(c){ return c.dataset.hit === '1'; });
+    var keep = cells.filter(function(c){ return c.dataset.hit !== '1'; });
+    var remain = 36, k = state.k;
+    poolLine.innerHTML = '<span class="pool-base">全部結果：<b>36</b> 格（6 × 6）…… 逐格睇「兩粒都唔係 ' + k + ' 點」</span>';
+    hit.forEach(function(c, i){
+      var t = setTimeout(function(){
+        c.classList.add('gone');
+        remain--;
+        poolLine.innerHTML = '<span class="pool-base">淨低冇 ' + k + ' 嘅格：<b>' + remain + '</b> 格…… 有 ' + k + ' 嘅格逐個剔走</span>';
+        if (i === hit.length - 1){
+          keep.forEach(function(cc){ cc.classList.add('keep'); });
+          var t2 = setTimeout(function(){
+            poolLine.innerHTML = '<span class="pool-sub">補集「冇 ' + k + '」：36 − 11 = 25 格；P(冇 ' + k + ') = 25/36</span>' +
+              '<span class="pool-final">用補集：P(至少一粒係 ' + k + ') = 1 − 25/36</span>';
+            state.animDone = true;
+            renderControls();
+          }, 440);
+          animTimers.push(t2);
+        }
+      }, 150 + i * 58);
+      animTimers.push(t);
+    });
+  }
+
+  /* ---------- 第一步選項 ---------- */
+  function renderOptions(vals){
+    optList.innerHTML = '';
+    shuffle(vals.slice()).forEach(function(v){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt'; b.dataset.val = v;
+      b.innerHTML = '<span class="radio" aria-hidden="true"></span><span class="num">' + v + '</span>';
+      b.addEventListener('click', function(){ chooseOption(v, b); });
+      optList.appendChild(b);
+    });
+  }
+
+  function chooseOption(val, btn){
+    if (state.step1Done || state.solved) return;
+    if (val === state.correctOpt){
+      btn.classList.add('right');
+      Array.prototype.forEach.call(optList.children, function(b){ b.disabled = true; });
+      state.step1Done = true;
+      if (state.type === 'given'){
+        showMsg(optFb, '啱：已知抽到紅波，樣本空間由 ' + state.N + ' 縮到 ' + state.nR + '——' + state.nB + ' 個藍波全部剔走。', 'good');
+        animateBalls();
+      } else {
+        showMsg(optFb, '啱：「兩粒都唔係 ' + state.k + ' 點」＝ 5 × 5 = 25 格。', 'good');
+        animateCells();
+      }
+      renderControls();
+      return;
+    }
+
+    state.optWrong++;
+    state.qFailed = true; state.streak = 0;
+    btn.classList.add('wrong'); btn.disabled = true;
+    if (state.type === 'given'){
+      if (val === state.N){
+        recordCat('noshrink');
+        showMsg(optFb, '揀咗原本總數 ' + state.N + '：即係<b>冇縮分母</b>。已知抽到紅波，藍波冇可能出現，樣本空間要縮到 ' + state.nR + '。', 'bad');
+      } else {
+        recordCat('numerator');
+        showMsg(optFb, state.nSR + ' 係「有 ★ 嘅紅波」數目——係分子，唔係分母。分母要數晒所有可能結果，即係 ' + state.nR + ' 個紅波。', 'bad');
+      }
+    } else {
+      recordCat('complement');
+      if (val === 36){
+        showMsg(optFb, '36 係全部結果（6 × 6）。「兩粒都唔係 ' + state.k + ' 點」要逐粒數：第一粒 5 個選擇、第二粒 5 個選擇 → 5 × 5。', 'bad');
+      } else {
+        showMsg(optFb, '11 係「至少有一粒係 ' + state.k + '」本身嘅結果數（6 + 6 − 1）。用補集就唔使直接數佢：數對面「冇 ' + state.k + '」嗰 25 格，再用 1 減。', 'bad');
+      }
+    }
+    renderControls();
+  }
+
+  /* ---------- 控制項狀態 ---------- */
+  function renderControls(){
+    qNoEl.textContent = state.qNo;
+    scoreEl.textContent = state.score;
+    streakEl.textContent = state.streak;
+
+    var ready = state.step1Done && state.animDone && !state.solved;
+    if (state.step1Done && !state.animDone){
+      step2Pill.textContent = '整理緊…';
+      step2Pill.classList.remove('on');
+    } else if (state.solved){
+      step2Pill.textContent = '完成';
+      step2Pill.classList.add('on');
+    } else if (ready){
+      step2Pill.textContent = '已解鎖';
+      step2Pill.classList.add('on');
+    } else {
+      step2Pill.textContent = '未解鎖';
+      step2Pill.classList.remove('on');
+    }
+    numIn.disabled = !ready;
+    denIn.disabled = !ready;
+    btnAns.disabled = !ready;
+    numIn.placeholder = ready ? '分子' : '鎖住';
+    denIn.placeholder = ready ? '分母' : '鎖住';
+    if (!ready && (document.activeElement === numIn || document.activeElement === denIn)){
+      document.activeElement.blur();
+    }
+    if (state.step1Done){
+      Array.prototype.forEach.call(optList.children, function(b){ b.disabled = true; });
+    }
+  }
+
+  /* ---------- 出題 ---------- */
+  function newQuestion(){
+    clearTimeout(nextTimer);
+    animTimers.forEach(clearTimeout); animTimers = [];
+
+    var type = state.upcoming;
+    state.upcoming = (type === 'given') ? 'atleast' : 'given';
+    state.type = type;
+
+    state.step1Done = false; state.animDone = false; state.solved = false;
+    state.attempts = 0; state.optWrong = 0; state.qFailed = false; state.recordedCat = null;
+    state.qNo++;
+
+    clearMsg(optFb); clearMsg(ansFb);
+    numIn.value = ''; denIn.value = '';
+
+    if (type === 'given'){
+      state.nR = randInt(4, 7);
+      state.nB = randInt(3, 6);
+      state.N = state.nR + state.nB;
+      state.nSR = randInt(1, state.nR - 1);
+      state.nSB = randInt(1, state.nB - 1);
+      state.correctFrac = reduce(state.nSR, state.nR);
+      state.correctOpt = state.nR;
+      buildGivenBoard();
+      qText.innerHTML = '隨機抽 1 個波。<b>已知抽到嘅係紅波</b>，求抽到<b>有 ★ 嘅波</b>嘅概率。';
+      step1Title.innerHTML = '第一步：新分母係幾多？<span class="q-hint">（已知抽到紅波之後，仲有幾多個可能結果？）</span>';
+      renderOptions([state.nR, state.N, state.nSR]);
+      poolLine.innerHTML = '<span class="pool-base">全部可能結果：' + state.N + ' 個</span>';
+    } else {
+      state.k = randInt(1, 6);
+      state.correctFrac = reduce(11, 36);
+      state.correctOpt = 25;
+      buildAtLeastBoard();
+      qText.innerHTML = '擲兩粒公平骰仔，求<b>至少有一粒係 ' + state.k + ' 點</b>嘅概率。';
+      step1Title.innerHTML = '第一步：用補集——「兩粒都唔係 ' + state.k + ' 點」有幾多格？';
+      renderOptions([25, 36, 11]);
+      poolLine.innerHTML = '<span class="pool-base">全部結果：36 格（6 × 6）</span>';
+    }
+    renderControls();
+  }
+
+  /* ---------- 第二步：提交分數 ---------- */
+  function solutionFraction(){
+    return state.correctFrac[0] + '/' + state.correctFrac[1];
+  }
+  function correct(){
+    state.solved = true;
+    state.score++;
+    if (state.qFailed) state.streak = 0; else state.streak++;
+    var cn = state.correctFrac[0], cd = state.correctFrac[1];
+    var txt;
+    if (state.type === 'given'){
+      txt = '答啱！P(有 ★ | 已知抽到紅波) = 有 ★ 嘅紅波數 ÷ 紅波總數 = ' +
+        state.nSR + '/' + state.nR + ((state.nSR !== cn || state.nR !== cd) ? ' = ' + cn + '/' + cd : '') + '。';
+    } else {
+      txt = '答啱！P(至少一粒係 ' + state.k + ' 點) = 1 − 25/36 = ' + cn + '/' + cd + '。';
+    }
+    showMsg(ansFb, txt + (state.qFailed ? '（呢題中途錯過，連續紀錄重新計。）' : ''), 'good');
+    renderControls();
+    clearTimeout(nextTimer);
+    nextTimer = setTimeout(newQuestion, 1900);
+  }
+  function reveal(){
+    state.solved = true; state.streak = 0;
+    numIn.value = state.correctFrac[0];
+    denIn.value = state.correctFrac[1];
+    var cn = state.correctFrac[0], cd = state.correctFrac[1];
+    var txt;
+    if (state.type === 'given'){
+      txt = '三次都未啱，睇答案：分母 = 已知條件下剩低嘅可能結果 = ' + state.nR +
+        '（紅波）；分子 = 有 ★ 嘅紅波 = ' + state.nSR + '。所以 P = ' + state.nSR + '/' + state.nR +
+        ((state.nSR !== cn || state.nR !== cd) ? ' = ' + cn + '/' + cd : '') + '。';
+    } else {
+      txt = '三次都未啱，睇答案：P(至少一粒係 ' + state.k + ' 點) = 1 − P(兩粒都唔係 ' + state.k +
+        ' 點) = 1 − 25/36 = ' + cn + '/' + cd + '。';
+    }
+    showMsg(ansFb, txt + ' 下一題再嚟。', 'note');
+    renderControls();
+    clearTimeout(nextTimer);
+    nextTimer = setTimeout(newQuestion, 3200);
+  }
+
+  function submitAns(){
+    if (!(state.step1Done && state.animDone) || state.solved) return;
+    var sn = numIn.value.trim(), sd = denIn.value.trim();
+    if (!/^\d+$/.test(sn) || !/^\d+$/.test(sd)){
+      showMsg(ansFb, '請填晒分子同分母（正整數），例如 2 同 3 代表 2/3。', 'note');
+      return;
+    }
+    var ns = parseInt(sn, 10), ds = parseInt(sd, 10);
+    if (ds === 0){ showMsg(ansFb, '分母唔可以係 0。', 'note'); return; }
+    if (ns >= ds){ showMsg(ansFb, '概率一定喺 0 同 1 之間：分子要細過分母。', 'note'); return; }
+
+    var cn = state.correctFrac[0], cd = state.correctFrac[1];
+    if (ns === cn && ds === cd){ correct(); return; }
+
+    state.attempts++;
+    if (ns * cd === ds * cn){
+      showMsg(ansFb, '數值啱喇！不過仲未約簡：' + ns + '/' + ds +
+        ' 可以再約——將分子、分母同時除以佢哋嘅最大公因數。', 'note');
+      renderControls();
+      return;
+    }
+
+    if (!state.qFailed){ state.qFailed = true; state.streak = 0; }
+    var msg = '';
+    if (state.type === 'given'){
+      if (ds === state.N){
+        recordCat('noshrink');
+        msg = '你<b>冇縮分母</b>：寫出嚟嘅分母仲係原本總數 ' + state.N +
+          '。已知抽到紅波，藍波全部剔走，樣本空間應該縮到 ' + state.nR + '。';
+      } else if (ds === state.nR){
+        recordCat('numerator');
+        msg = '分母啱喇（' + state.nR + '）！但分子要數「有 ★ 嘅紅波」：再數吓紅波入面有 ★ 嘅有幾多個（唔好數埋藍波或者冇 ★ 嘅）。';
+      } else {
+        recordCat('numerator');
+        msg = '未啱：再檢查兩樣——① 分母 = 已知條件下仲有幾多個可能結果；② 分子 = 其中「有 ★」嘅有幾多個。';
+      }
+    } else {
+      recordCat('complement');
+      if (ns * 36 === ds * 25){
+        msg = '25/36 係 P(兩粒都唔係 ' + state.k + ' 點)，即係補集本身；題目問「至少有一粒係 ' +
+          state.k + ' 點」，要用 <b>1 減</b>佢：1 − 25/36。';
+      } else {
+        msg = '未啱：用補集 P(至少一粒係 ' + state.k + ' 點) = 1 − P(兩粒都唔係 ' + state.k +
+          ' 點)，而 P(兩粒都唔係 ' + state.k + ' 點) = 25/36。計 1 − 25/36，記得約簡。';
+      }
+    }
+
+    if (state.attempts === 1){
+      showMsg(ansFb, msg, 'bad');
+    } else if (state.attempts === 2){
+      showMsg(ansFb, msg + '<br>仲有一次機會，諗清楚分子同分母先submit。', 'bad');
+    } else {
+      reveal();
+      return;
+    }
+    renderControls();
+  }
+
+  /* ---------- 事件 ---------- */
+  btnAns.addEventListener('click', submitAns);
+  [numIn, denIn].forEach(function(inp){
+    inp.addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){ e.preventDefault(); submitAns(); }
+    });
+  });
+
+  /* ---------- 開始 ---------- */
+  state.upcoming = Math.random() < 0.5 ? 'given' : 'atleast';
+  updateStats();
+  newQuestion();
+})();
+</script>
+</body>
+</html>

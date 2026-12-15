@@ -1,0 +1,252 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>數尖 Math Gym</title>
+<style>
+  :root {
+    --red: #66101F;
+    --gold: #E3BF53;
+    --grey: #737373;
+    --field: #002050;
+    --ink: #1C1A17;
+    --muted: #5E584F;
+    --line: #DDD6C8;
+    --paper: #F4F0E7;
+    --white: #FFFFFF;
+    --lemon: #F7EFA6;
+    --rose: #D79A9F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #E7E1D6;
+    color: var(--ink);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .sheet { width: min(1040px, calc(100% - 32px)); margin: 28px auto 48px; background: var(--paper); }
+  header.hero {
+    background: var(--red);
+    color: var(--white);
+    padding: 64px 56px 52px;
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 32px;
+    align-items: end;
+  }
+  .mark-zh {
+    font-family: PMingLiU, MingLiU, "Songti TC", serif;
+    font-size: 96px;
+    line-height: 0.9;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    font-weight: 400;
+  }
+  .mark-en {
+    margin-top: 12px;
+    font-family: "Arial Narrow", "Franklin Gothic Medium", Impact, sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.42em;
+    font-weight: 400;
+  }
+  .hero p.role { margin: 22px 0 0; letter-spacing: 0.32em; font-size: 12px; }
+  .hero-side { border-left: 1px solid rgba(255,255,255,0.35); padding-left: 28px; font-size: 14px; }
+  .hero-side strong { display: block; color: var(--gold); font-weight: 500; letter-spacing: 0.18em; font-size: 13px; margin-bottom: 10px; }
+  .hero-side span { display: block; margin-top: 4px; }
+  nav.toc { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--white); border-bottom: 1px solid var(--line); }
+  nav.toc a { color: var(--ink); text-decoration: none; padding: 14px 12px; border-right: 1px solid var(--line); font-size: 13px; text-align: center; }
+  nav.toc a:last-child { border-right: 0; }
+  section { padding: 42px 56px; border-bottom: 1px solid var(--line); }
+  .kicker { color: var(--red); letter-spacing: 0.22em; font-size: 11px; margin: 0 0 6px; }
+  h2 { font-size: 26px; font-weight: 500; margin: 0 0 22px; }
+  h3 { font-size: 15px; font-weight: 500; margin: 0 0 8px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 16px; }
+  .swatch { text-align: center; }
+  .dot { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 10px; border: 1px solid rgba(0,0,0,0.06); }
+  .swatch code, .swatch .name { display: block; font-size: 13px; }
+  .swatch .name { margin-top: 2px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { background: var(--white); border: 1px solid var(--line); padding: 18px 20px; }
+  .card p { margin: 0; color: var(--muted); }
+  .mark-card { text-align: center; }
+  .logo-icon { display: block; width: 210px; height: 140px; object-fit: contain; margin: 4px auto 8px; }
+  .logo-icon.emblem { width: 150px; height: 150px; }
+  .specimens { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+  .specimen { background: var(--white); border: 1px solid var(--line); padding: 22px 24px; }
+  .specimen .big-en {
+    font-family: "Arial Narrow", "Franklin Gothic Medium", Impact, sans-serif;
+    font-size: 42px;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    margin: 8px 0 4px;
+  }
+  .specimen .big-zh {
+    font-family: PMingLiU, MingLiU, serif;
+    font-size: 40px;
+    letter-spacing: 0.12em;
+    margin: 8px 0 4px;
+  }
+  .specimen small { color: var(--muted); letter-spacing: 0.08em; }
+  .font-list { margin: 14px 0 0; padding: 0; list-style: none; }
+  .font-list li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .shot { display: block; width: 100%; height: 360px; object-fit: contain; object-position: top; background: #fff; border: 1px solid var(--line); margin-bottom: 12px; }
+  .mock { display: grid; grid-template-columns: 1fr 1fr 0.85fr; gap: 14px; }
+  .phone { aspect-ratio: 1; padding: 18px; color: white; display: flex; flex-direction: column; justify-content: space-between; }
+  .phone.portrait { aspect-ratio: 4/5; }
+  .phone .big { font-family: PMingLiU, MingLiU, serif; font-size: 30px; line-height: 1.15; }
+  .phone .tiny { letter-spacing: 0.16em; font-size: 11px; }
+  .swatch .job { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; min-height: 2.4em; }
+  .fine { margin: 16px 0 0; color: var(--muted); font-size: 12px; max-width: 78ch; }
+  .appendix-bar { background: var(--field); color: #fff; padding: 32px 56px; }
+  .appendix-bar h2 { color: #fff; font-size: 22px; margin: 0 0 6px; }
+  .appendix-bar p { margin: 0; font-size: 13px; max-width: 68ch; }  footer.end { padding: 28px 56px 36px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); letter-spacing: 0.08em; }
+  @media (max-width: 800px) {
+    header.hero, .split, .swatches, .specimens, .mock, nav.toc { grid-template-columns: 1fr 1fr; }
+    header.hero, section, footer.end, .appendix-bar { padding-left: 22px; padding-right: 22px; }
+    .hero-side { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255,255,255,0.35); padding-top: 18px; }
+    .mark-zh { font-size: 64px; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="hero">
+    <div>
+      <div class="mark-zh">數尖</div>
+      <div class="mark-en">MATH GYM</div>
+      <p class="role">自強不息</p>
+    </div>
+    <div class="hero-side">
+      <strong>MATH GYM</strong>
+      <span>做數同做 GYM 一樣，努力就一定有回報。</span>
+      <span>無蠢嘅學生，只有唔識教嘅老師。</span>
+      <span style="margin-top:18px">@DSE.MATHGYM</span>
+    </div>
+  </header>
+  <nav class="toc">
+    <a href="#palette">色彩</a>
+    <a href="#logos">標誌</a>
+    <a href="#type">字體</a>
+    <a href="#notes">附錄 · 筆記</a>
+    <a href="#ig">附錄 · 帖文</a>
+  </nav>
+
+  <section id="palette">
+    <p class="kicker">COLOR</p>
+    <h2>色彩</h2>
+    <div class="swatches">
+      <div class="swatch"><div class="dot" style="background:#66101F"></div><code>#66101F</code><span class="name">品牌紅</span><span class="job">見於筆記封底的自強不息，同 Instagram 資訊帖的底色、活動帖的標題</span></div>
+      <div class="swatch"><div class="dot" style="background:#E3BF53"></div><code>#E3BF53</code><span class="name">金</span><span class="job">見於筆記封面的文字標誌，同 Instagram 資訊帖的重點底線</span></div>
+      <div class="swatch"><div class="dot" style="background:#002050"></div><code>#002050</code><span class="name">海軍藍</span><span class="job">見於 Instagram 優惠帖</span></div>
+      <div class="swatch"><div class="dot" style="background:#737373"></div><code>#737373</code><span class="name">標誌灰</span><span class="job">見於筆記頁腳的文字標誌</span></div>
+      <div class="swatch"><div class="dot" style="background:#FFFFFF"></div><code>#FFFFFF</code><span class="name">紙白</span><span class="job">見於筆記內頁</span></div>
+      <div class="swatch"><div class="dot" style="background:#F7EFA6"></div><code>#F7EFA6</code><span class="name">檸檬黃</span><span class="job">見於 Instagram 優惠帖的價錢標</span></div>
+      <div class="swatch"><div class="dot" style="background:#D79A9F"></div><code>#D79A9F</code><span class="name">灰玫瑰</span><span class="job">見於 Instagram 優惠帖的大字</span></div>
+    </div>
+
+  </section>
+
+  <section id="logos">
+    <p class="kicker">MARKS</p>
+    <h2>標誌</h2>
+    <div class="split">
+      <article class="card mark-card">
+        <img class="logo-icon" src="logos/1-removebg-preview.png" alt="數尖文字標誌" />
+        <h3>文字標誌</h3>
+        <p>筆記封面是金。筆記頁腳是灰。Instagram 深色帖上的標誌是金。</p>
+      </article>
+      <article class="card mark-card">
+        <img class="logo-icon emblem" src="logos/2-removebg-preview.png" alt="數尖圓章" />
+        <h3>圓章</h3>
+        <p>見於筆記封底，「自強」與「不息」之間。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="type">
+    <p class="kicker">TYPE</p>
+    <h2>字體</h2>
+    <div class="specimens">
+      <article class="specimen">
+        <small>英文 · LEAGUE GOTHIC</small>
+        <div class="big-en">MATH GYM</div>
+        <small>封面課題名、章節標 CONCEPT / EXERCISE</small>
+      </article>
+      <article class="specimen">
+        <small>中文展示</small>
+        <div class="big-zh">數尖</div>
+        <ul class="font-list">
+          <li>Canva Qinfu Calligraphy</li>
+          <li>漢王特黑 · 漢王顏楷</li>
+          <li>Oriental Brush · 杨任东竹石体</li>
+        </ul>
+      </article>
+    </div>
+    <p class="fine">筆記的英文展示字是 League Gothic，中文展示字有 Qinfu Calligraphy 同漢王特黑。海報的中文展示字有漢王顏楷、Oriental Brush、杨任东竹石体。海報內文有文泉驛微米黑、仿宋、Noto Sans。</p>
+  </section>
+
+  <div class="appendix-bar" id="appendix">
+    <p class="kicker" style="color:#E3BF53">APPENDIX</p>
+    <h2>附錄</h2>
+    <p>現有的筆記同 Instagram 帖。</p>
+  </div>
+  <section id="notes">
+    <p class="kicker">附錄 A · NOTES</p>
+    <h2>筆記</h2>
+    <p class="fine" style="margin-top:0">A4。log、求積法、多項式、圓、直線、統計、ASGS 用同一副骨架。另有沒有頁腳標誌的印刷版。</p>
+    <div class="split">
+      <article class="card">
+        <img class="shot" src="brand-assets/notes-cover.png" alt="求積法封面" />
+        <h3>封面</h3>
+        <p>筆記封面的金標誌寬 29 mm、高 20 mm。離左 16 mm，離上 14 mm。</p>
+      </article>
+      <article class="card">
+        <img class="shot" src="brand-assets/notes-section.png" alt="章節頁" />
+        <h3>章節頁</h3>
+        <p>筆記章節頁左上寫 CONCEPT 或 EXERCISE。頁腳是跑步剪影加一句灰色引言。這一頁沒有標誌。</p>
+      </article>
+      <article class="card">
+        <img class="shot" src="brand-assets/notes-inside.png" alt="內頁" />
+        <h3>內頁</h3>
+        <p>筆記內頁頁眉是章節名同頁碼。頁腳「數尖 MATH GYM」寬 37 mm、高 4.5 mm。</p>
+      </article>
+      <article class="card">
+        <img class="shot" src="brand-assets/notes-back.png" alt="封底" />
+        <h3>封底</h3>
+        <p>筆記封底是自強、圓章、不息。圓章直徑 30 mm。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="ig">
+    <p class="kicker">附錄 B · INSTAGRAM</p>
+    <h2>帖文</h2>
+    <div class="mock">
+      <div class="phone" style="background:#66101F">
+        <div class="tiny">1080 × 1080</div>
+        <div class="big">課程特色</div>
+        <div>Instagram 資訊帖。白字，重點有金底線，標誌在最後一頁。</div>
+      </div>
+      <div class="phone" style="background:#002050">
+        <div class="tiny">1080 × 1080</div>
+        <div class="big" style="color:#D79A9F">報讀優惠</div>
+        <div>Instagram 優惠帖。灰玫瑰大字，檸檬黃價錢，金標誌在右上。</div>
+      </div>
+      <div class="phone portrait" style="background:#E7E0D4; color:#1C1A17">
+        <div class="tiny" style="color:#66101F">1080 × 1350</div>
+        <div class="big" style="color:#66101F">夏令數學<br>MOCK</div>
+        <div>Instagram 活動帖。左上標誌，左日期，右清單。</div>
+      </div>
+    </div>
+    <p class="fine">Instagram 資訊帖是白字，重點有金底線，右下角有六個箭咀。最後一頁有金標誌，並寫模式、時間、收費、地點。Instagram 優惠帖第一頁的金標誌在右上，大字是灰玫瑰，價錢標是檸檬黃，其後有黃圓標「優惠 1」同刪除線。最後一頁有星號細則，沒有箭咀。</p>  </section>
+
+  <footer class="end">
+    <div>數尖 · MATH GYM</div>
+    <div>@DSE.MATHGYM</div>
+  </footer>
+</main>
+</body>
+</html>
