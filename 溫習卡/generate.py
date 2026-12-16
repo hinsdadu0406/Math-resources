@@ -684,8 +684,12 @@ def build_standalone(lang, title):
 def build_viewer():
     """Viewer HTML with one-click language toggle AND one-click PDF downloads.
 
-    Both PDFs are base64-embedded as data URLs, so this single HTML file is
-    self-contained: download buttons work without hosting the PDFs separately.
+    Both PDFs are base64-embedded inside the HTML (self-contained single file).
+    A click handler converts the base64 to a Blob at tap time, because data: URLs
+    cannot be downloaded on iOS Safari / Android Chrome (download attribute ignored).
+    Layers: iOS / in-app webview -> Web Share sheet (Save to Files); otherwise
+    Blob URL + <a download> (desktop, Android Chrome, modern Safari); a small toast
+    guides the user when the host webview blocks downloads.
     """
     import base64
     pdfs = {}
@@ -697,9 +701,9 @@ def build_viewer():
                'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     links = (
         f'<a class="dl" href="data:application/pdf;base64,{pdfs["en"][1]}" download="{pdfs["en"][0]}" '
-        f'aria-label="Download English PDF (4 pages A4)">{dl_icon}English PDF</a>'
+        f'data-file="{pdfs["en"][0]}" aria-label="Download English PDF (4 pages A4)">{dl_icon}English PDF</a>'
         f'<a class="dl" href="data:application/pdf;base64,{pdfs["zh"][1]}" download="{pdfs["zh"][0]}" '
-        f'aria-label="下載中文 PDF（4 頁 A4）">{dl_icon}中文 PDF</a>'
+        f'data-file="{pdfs["zh"][0]}" aria-label="下載中文 PDF（4 頁 A4）">{dl_icon}中文 PDF</a>'
     )
     css = css_for("") + """
 /* ---------- screen viewer ---------- */
@@ -716,12 +720,16 @@ body { padding: 26px 0 46px; background: #E7E1D6; }
 .tools .sep { width: 1px; height: 24px; background: #DDD6C8; margin: 0 2px; flex: 0 0 auto; }
 .dl { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #66101F; background: #FFFFFF; color: #66101F;
   padding: 7px 12px; font-size: 10pt; font-weight: 700; font-family: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif;
-  text-decoration: none; line-height: 1; white-space: nowrap; cursor: pointer; }
+  text-decoration: none; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .dl svg { flex: 0 0 auto; }
-.dl:hover, .dl:focus-visible { background: #66101F; color: #FFFFFF; outline: none; }
+.dl:hover, .dl:focus-visible, .dl:active { background: #66101F; color: #FFFFFF; outline: none; }
 .dl:active { transform: translateY(1px); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 10px); max-width: 86vw; background: #1C1A17; color: #F4F0E7;
+  font-size: 9.6pt; line-height: 1.4; padding: 9px 14px; text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease; z-index: 99; }
+.toast.show { opacity: .95; transform: translate(-50%, 0); }
 .wrap[data-lang="en"] .zh-wrap, .wrap[data-lang="zh"] .en-wrap { display: none; }
-@media print { .topbar { display: none; } body { padding: 0; background: #F4F0E7; } .page { box-shadow: none; } }
+@media print { .topbar, .toast { display: none; } body { padding: 0; background: #F4F0E7; } .page { box-shadow: none; } }
 
 /* ---------- mobile / narrow screens: reflow to one column, natural reading size ---------- */
 @media screen and (max-width: 860px) {
@@ -771,6 +779,84 @@ body { padding: 26px 0 46px; background: #E7E1D6; }
   .rmain { font-size: 10.8pt; }
 }
 """
+    script = """<script>
+(function () {
+  var w = document.querySelector('.wrap');
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); w.dataset.lang = b.dataset.lang;
+      window.scrollTo({ top: 0 });
+    });
+  });
+
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 4500);
+  }
+
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var inApp = /MicroMessenger|WeChat|Instagram|FBAN|FBAV|Line\\/|WorkBuddy|WebView|; wv\\)/i.test(ua);
+
+  function base64ToBlob(b64) {
+    var bin = atob(b64), n = bin.length, bytes = new Uint8Array(n);
+    for (var i = 0; i < n; i++) { bytes[i] = bin.charCodeAt(i); }
+    return new Blob([bytes], { type: 'application/pdf' });
+  }
+
+  function blobDownload(blob, name, zh, isIOS) {
+    var url = URL.createObjectURL(blob);
+    var t = document.createElement('a');
+    t.href = url; t.download = name; t.rel = 'noopener';
+    t.style.display = 'none';
+    document.body.appendChild(t);
+    t.click();
+    document.body.removeChild(t);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 180000);
+    say(zh ? 'PDF 下載中… 如沒反應，請用 Safari／Chrome 開啟此頁再按'
+           : 'Downloading PDF… if nothing happens, open this page in Safari / Chrome and tap again');
+  }
+
+  function savePdf(a, ev) {
+    ev.preventDefault();
+    var href = a.getAttribute('href') || '';
+    var comma = href.indexOf(',');
+    if (comma < 0) { window.location.href = href; return; }
+    var name = a.getAttribute('data-file') || a.getAttribute('download') || 'document.pdf';
+    var zh = (w.dataset.lang === 'zh');
+    var blob;
+    try {
+      blob = base64ToBlob(href.slice(comma + 1));
+    } catch (e) {
+      say(zh ? '下載失敗，請用 Safari／Chrome 開啟此頁再試' : 'Download failed — open this page in Safari / Chrome and retry');
+      return;
+    }
+    // iPhone / iPad / in-app webviews: native share sheet (Save to Files / Books) is the reliable route
+    try {
+      if ((isIOS || inApp) && typeof File === 'function' && navigator.canShare && typeof navigator.share === 'function') {
+        var file = new File([blob], name, { type: 'application/pdf' });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: name }).catch(function (err) {
+            if (err && err.name === 'AbortError') { return; }
+            blobDownload(blob, name, zh, isIOS);
+          });
+          return;
+        }
+      }
+    } catch (e) { /* fall through to blob download */ }
+    blobDownload(blob, name, zh, isIOS);
+  }
+
+  document.querySelectorAll('a.dl').forEach(function (a) {
+    a.addEventListener('click', function (ev) { savePdf(a, ev); });
+  });
+})();
+</script>"""
     html = (
         '<!doctype html>\n<html lang="zh-Hant">\n<head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -787,14 +873,9 @@ body { padding: 26px 0 46px; background: #E7E1D6; }
         '<div class="wrap" data-lang="en">\n'
         f'  <div class="en-wrap">{pages_html("en", "")}</div>\n'
         f'  <div class="zh-wrap">{pages_html("zh", "")}</div>\n'
-        '</div>\n<script>\n'
-        "const w = document.querySelector('.wrap');\n"
-        "document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {\n"
-        "  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));\n"
-        "  b.classList.add('on'); w.dataset.lang = b.dataset.lang;\n"
-        "  window.scrollTo({ top: 0 });\n"
-        "}));\n"
-        '</script>\n</body></html>'
+        '</div>\n'
+        '<div class="toast" id="toast" role="status" aria-live="polite"></div>\n'
+        + script + '\n</body></html>'
     )
     with open(os.path.join(ROOT, "circle-reasons.html"), "w", encoding="utf-8") as fp:
         fp.write(html)
