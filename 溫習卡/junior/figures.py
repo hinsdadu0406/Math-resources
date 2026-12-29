@@ -171,18 +171,17 @@ def fig01_adj():
 
 
 def fig02_vert():
-    """vert. opp. ∠s"""
+    """vert. opp. ∠s : mark ONE pair of vertically opposite angles (x, left & right)"""
     O = (186, 122)
-    A, B = (72, 50), (300, 194)
-    C, D = (72, 194), (300, 50)
+    A, B = (70, 46), (302, 198)
+    C, D = (70, 198), (302, 46)
+    R = 24
     b = s_line(A, B, "seg") + s_line(C, D, "seg")
-    b += s_angle(O, A, C, rad=24, label="x", ldist=44)
-    b += s_angle(O, B, D, rad=24, label="x", ldist=44)
-    b += s_angle(O, A, D, rad=14, label="y", ldist=28)
-    b += s_angle(O, C, B, rad=14, label="y", ldist=28)
+    b += s_angle(O, A, C, rad=R, label="x", ldist=42)     # left  = ∠AOC
+    b += s_angle(O, B, D, rad=R, label="x", ldist=42)     # right = ∠BOD
     b += s_label(A, "A", dx=-13, dy=-8) + s_label(B, "B", dx=13, dy=9)
     b += s_label(C, "C", dx=-13, dy=9) + s_label(D, "D", dx=13, dy=-8)
-    b += s_label(O, "O", dx=-1, dy=1, halo=9)
+    b += s_label(O, "O", dx=0, dy=18)
     return svg("44 14 284 200", b)
 
 
