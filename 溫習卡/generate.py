@@ -523,6 +523,7 @@ FAMILIES = [
     ("CYCLIC QUAD · CONCYCLIC", "圓內接四邊形・共圓"),
 ]
 NPAGES = len(FAMILIES)
+DECK_TITLE = ("Properties of Circles", "圓的基本性質")
 
 import re
 _SKIP = {"MC", "LQ", "RHS", "AAA", "SAS", "SSS", "ASA", "AAS", "DSE", "NOT", "OK"}
@@ -562,9 +563,12 @@ body {
   .card { box-shadow: none !important; }
 }
 
-/* masthead: brand red band + gold logo only */
-.mast { display: flex; align-items: center; background: #66101F; padding: 3mm 4.4mm; }
+/* masthead: brand red band + gold logo (left) + deck title (right) */
+.mast { display: flex; align-items: center; justify-content: space-between; background: #66101F; padding: 3mm 4.4mm; }
 .mast img { display: block; height: 14.5mm; width: auto; }
+.masttitle { color: #E3BF53; line-height: 1; white-space: nowrap; }
+.masttitle.en { font-family: "League Gothic", "Arial Narrow", Impact, sans-serif; font-weight: 400; font-size: 17pt; letter-spacing: .085em; text-transform: uppercase; }
+.masttitle.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 900; font-size: 15.5pt; letter-spacing: .14em; padding-right: .14em; }
 
 /* family title row: keyword family name replaces the generic title */
 .tblock { display: flex; justify-content: space-between; align-items: flex-end; padding: 2.7mm 0 2.2mm; border-bottom: 1px solid #DDD6C8; margin-bottom: 3.4mm; }
@@ -653,7 +657,9 @@ def head_html(lang, page):
     img = '<img src="__A__logo-gold.png" alt="數尖 Math Gym">'
     fam = FAMILIES[page - 1][0 if lang == "en" else 1]
     cls = "en" if lang == "en" else "zh"
-    return f'<div class="mast">{img}</div><div class="tblock"><h1 class="{cls}">{fam}</h1>{pg}</div>'
+    deck = DECK_TITLE[0 if lang == "en" else 1]
+    return (f'<div class="mast">{img}<span class="masttitle {cls}">{deck}</span></div>'
+            f'<div class="tblock"><h1 class="{cls}">{fam}</h1>{pg}</div>')
 
 def foot_html(lang, page):
     return ('<div class="pfoot"><img src="__A__logo-grey.png" alt="">'
@@ -712,6 +718,10 @@ body { padding: 26px 0 46px; background: #E7E1D6; }
 .topbar { width: 210mm; margin: 0 auto 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .topbar .t { font-family: "League Gothic", "Arial Narrow", Impact, sans-serif; font-size: 19pt; letter-spacing: .06em; color: #66101F;
   text-transform: uppercase; line-height: 1; white-space: nowrap; }
+.topbar .t .tzh { display: none; font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", serif; font-weight: 900;
+  font-size: .84em; letter-spacing: .12em; text-transform: none; }
+body[data-lang="zh"] .topbar .t .ten { display: none; }
+body[data-lang="zh"] .topbar .t .tzh { display: inline; }
 .tools { display: flex; align-items: center; gap: 8px; }
 .tabs { display: flex; gap: 6px; }
 .tab { border: 1px solid #DDD6C8; background: #FFFFFF; color: #66101F; padding: 7px 16px; font-size: 10.5pt; cursor: pointer;
@@ -786,6 +796,7 @@ body { padding: 26px 0 46px; background: #E7E1D6; }
     b.addEventListener('click', function () {
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
       b.classList.add('on'); w.dataset.lang = b.dataset.lang;
+      document.body.dataset.lang = b.dataset.lang;
       window.scrollTo({ top: 0 });
     });
   });
@@ -861,8 +872,8 @@ body { padding: 26px 0 46px; background: #E7E1D6; }
         '<!doctype html>\n<html lang="zh-Hant">\n<head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>圓的基本性質 · 關鍵字 → Reason｜數尖 Math Gym</title>'
-        f'<style>{css}</style></head>\n<body>\n'
-        '<div class="topbar">\n  <div class="t">Properties of Circles</div>\n'
+        f'<style>{css}</style></head>\n<body data-lang="en">\n'
+        f'<div class="topbar">\n  <div class="t"><span class="ten">{DECK_TITLE[0]}</span><span class="tzh">{DECK_TITLE[1]}</span></div>\n'
         '  <div class="tools">\n'
         '    <div class="tabs">\n'
         '      <button class="tab on" data-lang="en">English</button>\n'

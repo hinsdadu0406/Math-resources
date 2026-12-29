@@ -31,7 +31,7 @@ def get(url, timeout=60):
 
 
 def zh_display_text():
-    chars = set()
+    chars = set(G.DECK_TITLE[1])
     for en, zh in G.FAMILIES:
         chars |= set(zh)
     for c in G.CARDS:
