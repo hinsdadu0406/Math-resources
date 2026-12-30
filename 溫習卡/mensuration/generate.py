@@ -57,20 +57,20 @@ CARDS = [
     C(5, "square pyramid", "正四角錐體",
       [("volume = {1/3}a²h", None),
        ("total surface area = a² + 2aℓ", None),
-       ('ℓ = √[h² + <span class="bp">(</span>{a/2}<span class="bp">)</span>²]', "ℓ = slant height")],
+       ('ℓ = <math displaystyle="true"><msqrt><msup><mi mathvariant="normal">h</mi><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mi mathvariant="normal">a</mi><mn>2</mn></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math>', "ℓ = slant height")],
       [("體積 = {1/3}a²h", None),
        ("總表面面積 = a² + 2aℓ", None),
-       ('ℓ = √[h² + <span class="bp">(</span>{a/2}<span class="bp">)</span>²]', "ℓ = 斜高")], hz=True),
+       ('ℓ = <math displaystyle="true"><msqrt><msup><mi mathvariant="normal">h</mi><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mi mathvariant="normal">a</mi><mn>2</mn></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math>', "ℓ = 斜高")], hz=True),
     # ===== P3 · REGULAR TETRAHEDRON (one full page) =====
     C(6, "regular tetrahedron", "正四面體",
-      [("base area = {√[3]/4}a²", None),
-       ("height = √[{2/3}] a", None),
-       ("total surface area = √[3] a²", None),
-       ("volume = {√[2]/12}a³", None)],
-      [("底面積 = {√[3]/4}a²", None),
-       ("高 = √[{2/3}] a", None),
-       ("總表面面積 = √[3] a²", None),
-       ("體積 = {√[2]/12}a³", None)], solo=True),
+      [('base area = <math displaystyle="true"><mfrac><msqrt><mn>3</mn></msqrt><mn>4</mn></mfrac><mspace width="0.16em"/><msup><mi mathvariant="normal">a</mi><mn>2</mn></msup></math>', None),
+       ('height = <math displaystyle="true"><msqrt><mfrac><mn>2</mn><mn>3</mn></mfrac></msqrt><mspace width="0.18em"/><mi mathvariant="normal">a</mi></math>', None),
+       ('total surface area = <math displaystyle="true"><msqrt><mn>3</mn></msqrt><mspace width="0.2em"/><msup><mi mathvariant="normal">a</mi><mn>2</mn></msup></math>', None),
+       ('volume = <math displaystyle="true"><mfrac><msqrt><mn>2</mn></msqrt><mn>12</mn></mfrac><mspace width="0.16em"/><msup><mi mathvariant="normal">a</mi><mn>3</mn></msup></math>', None)],
+      [('底面積 = <math displaystyle="true"><mfrac><msqrt><mn>3</mn></msqrt><mn>4</mn></mfrac><mspace width="0.16em"/><msup><mi mathvariant="normal">a</mi><mn>2</mn></msup></math>', None),
+       ('高 = <math displaystyle="true"><msqrt><mfrac><mn>2</mn><mn>3</mn></mfrac></msqrt><mspace width="0.18em"/><mi mathvariant="normal">a</mi></math>', None),
+       ('總表面面積 = <math displaystyle="true"><msqrt><mn>3</mn></msqrt><mspace width="0.2em"/><msup><mi mathvariant="normal">a</mi><mn>2</mn></msup></math>', None),
+       ('體積 = <math displaystyle="true"><mfrac><msqrt><mn>2</mn></msqrt><mn>12</mn></mfrac><mspace width="0.16em"/><msup><mi mathvariant="normal">a</mi><mn>3</mn></msup></math>', None)], solo=True),
     # ===== P4 · SPHERE · HEMISPHERE =====
     C(7, "sphere", "球體",
       [("total surface area = 4πr²", None),
@@ -191,10 +191,25 @@ def syms(s):
     return _SYM.sub(r'<span class="sym">\1</span>', s)
 
 
+_MATH = re.compile(r"<math\b[^>]*>.*?</math>", re.S)
+
+
 def render(s):
+    """Normal HTML formulas go through frac/fmath/syms; <math>…</math> blocks are
+    native MathML (real radicals, stretchy fences) and are left untouched."""
     if not s:
         return ""
-    return syms(fmath(rad(frac(s))))
+    store = []
+
+    def keep(m):
+        store.append(m.group(0))
+        return "§%d§" % (len(store) - 1)
+
+    t = _MATH.sub(keep, s)
+    t = syms(fmath(rad(frac(t))))
+    for i, m in enumerate(store):
+        t = t.replace("§%d§" % i, m)
+    return t
 
 
 # ---------- HTML ----------
@@ -300,17 +315,15 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
 /* tall parentheses around a stacked fraction: (a/2)^2, (l1/l2)^2 */
 .bp { font-size: 1.5em; font-weight: 400; line-height: 0; vertical-align: -.07em; }
 
-/* radical: hook + overline covering the whole radicand */
-.rad { white-space: nowrap; }
-.rad::before { content: "\221A"; font-family: "Cambria Math", "Cambria", serif; font-size: 1.5em;
-  line-height: 1; vertical-align: -.12em; }
-.rad > .rx { display: inline-block; line-height: 1.06; border-top: 1.7px solid currentColor;
-  padding: .18em .14em 0 .02em; margin-left: -.04em; }
-.rad.t2::before { font-size: 2.3em; vertical-align: -.2425em; }
-.rad.t2 > .rx { padding-top: .2em; }
-.frac .rad::before { font-size: 1.18em; vertical-align: -.08em; }
-.frac .rad > .rx { padding-top: .1em; }
 .rmain sub { font-size: .66em; vertical-align: -.22em; line-height: 0; }
+
+/* native MathML: real radical with integrated vinculum, stretchy fences.
+   Cambria Math supplies radicals/fences/fraction bars; digits stay Segoe UI,
+   variables stay Cambria bold italic (mathvariant normal + CSS italic). */
+math { font-family: "Cambria Math", "Cambria", serif; font-size: 1em; }
+math mi { font-family: "Cambria", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.06em; }
+math mn { font-family: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif; font-weight: 400; }
+math mo { font-family: "Cambria Math", "Cambria", serif; }
 
 /* solid figures */
 .sol { fill: none; stroke: #1C1A17; stroke-width: 2.3; stroke-linejoin: round; stroke-linecap: round; }
