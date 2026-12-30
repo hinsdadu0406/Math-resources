@@ -345,8 +345,9 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
 .bp { font-size: 1.5em; font-weight: 400; line-height: 0; vertical-align: -.07em; }
 
 .rmain sub { font-size: .66em; vertical-align: -.22em; line-height: 0; }
-/* accent: the mathematics after "=" in antique gold (brand gold deepened for text contrast, 5:1 on white) */
-.mred { color: #8C6A1F; }
+/* accent: the mathematics after "=" in the brand wine (slightly heavier digits so it reads at 17pt) */
+.mred { color: #66101F; font-weight: 600; }
+.mred .sym { font-weight: 600; }
 
 /* vector radical formulas (see formula_svg.py): inline SVG sized in em */
 .rmain svg.eq { display: inline-block; overflow: visible; }
