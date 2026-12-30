@@ -57,20 +57,20 @@ CARDS = [
     C(5, "square pyramid", "正四角錐體",
       [("volume = {1/3}a²h", None),
        ("total surface area = a² + 2aℓ", None),
-       ("ℓ = √(h² + (a/2)²)", "ℓ = slant height")],
+       ('ℓ = √[h² + <span class="bp">(</span>{a/2}<span class="bp">)</span>²]', "ℓ = slant height")],
       [("體積 = {1/3}a²h", None),
        ("總表面面積 = a² + 2aℓ", None),
-       ("ℓ = √(h² + (a/2)²)", "ℓ = 斜高")], hz=True),
+       ('ℓ = √[h² + <span class="bp">(</span>{a/2}<span class="bp">)</span>²]', "ℓ = 斜高")], hz=True),
     # ===== P3 · REGULAR TETRAHEDRON (one full page) =====
     C(6, "regular tetrahedron", "正四面體",
-      [("base area = {√3/4}a²", None),
-       ("height = √(2/3) a", None),
-       ("total surface area = √3 a²", None),
-       ("volume = {√2/12}a³", None)],
-      [("底面積 = {√3/4}a²", None),
-       ("高 = √(2/3) a", None),
-       ("總表面面積 = √3 a²", None),
-       ("體積 = {√2/12}a³", None)], solo=True),
+      [("base area = {√[3]/4}a²", None),
+       ("height = √[{2/3}] a", None),
+       ("total surface area = √[3] a²", None),
+       ("volume = {√[2]/12}a³", None)],
+      [("底面積 = {√[3]/4}a²", None),
+       ("高 = √[{2/3}] a", None),
+       ("總表面面積 = √[3] a²", None),
+       ("體積 = {√[2]/12}a³", None)], solo=True),
     # ===== P4 · SPHERE · HEMISPHERE =====
     C(7, "sphere", "球體",
       [("total surface area = 4πr²", None),
@@ -93,10 +93,10 @@ CARDS = [
        ("總表面面積 = π(r + R)ℓ + πr² + πR²", None),
        ("體積 = {1/3}πh(r² + rR + R²)", None)], hz=True, narrow=True),
     C(10, "similar solids", "相似立體",
-      [("A<sub>1</sub>/A<sub>2</sub> = (ℓ<sub>1</sub>/ℓ<sub>2</sub>)²", "A = total surface area"),
-       ("V<sub>1</sub>/V<sub>2</sub> = (ℓ<sub>1</sub>/ℓ<sub>2</sub>)³", "V = volume")],
-      [("A<sub>1</sub>/A<sub>2</sub> = (ℓ<sub>1</sub>/ℓ<sub>2</sub>)²", "A = 總表面面積"),
-       ("V<sub>1</sub>/V<sub>2</sub> = (ℓ<sub>1</sub>/ℓ<sub>2</sub>)³", "V = 體積")], hz=True),
+      [('{A<sub>1</sub>/A<sub>2</sub>} = <span class="bp">(</span>{ℓ<sub>1</sub>/ℓ<sub>2</sub>}<span class="bp">)</span>²', "A = total surface area"),
+       ('{V<sub>1</sub>/V<sub>2</sub>} = <span class="bp">(</span>{ℓ<sub>1</sub>/ℓ<sub>2</sub>}<span class="bp">)</span>³', "V = volume")],
+      [('{A<sub>1</sub>/A<sub>2</sub>} = <span class="bp">(</span>{ℓ<sub>1</sub>/ℓ<sub>2</sub>}<span class="bp">)</span>²', "A = 總表面面積"),
+       ('{V<sub>1</sub>/V<sub>2</sub>} = <span class="bp">(</span>{ℓ<sub>1</sub>/ℓ<sub>2</sub>}<span class="bp">)</span>³', "V = 體積")], hz=True),
 ]
 
 FAMILIES = [
@@ -112,12 +112,52 @@ assert len(CARDS) == sum(PAGE_COUNTS) == 10
 
 
 # ---------- DSE-style italic math ----------
-_FRAC = re.compile(r"\{([^{}/]+)/([^{}]+)\}")
+_BRACE = re.compile(r"\{((?:[^{}]|<[^>]*>)+)\}")
+_RAD = re.compile(r"√\[([^\]]*)\]")
+
+
+def _split_frac(body):
+    """Split 'a/b' at the top-level slash (slashes inside HTML tags do not count)."""
+    depth = 0
+    intag = False
+    idx = -1
+    for k, ch in enumerate(body):
+        if ch == "<":
+            intag = True
+        elif ch == ">":
+            intag = False
+        elif not intag:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+            elif ch == "/" and depth == 0:
+                if idx != -1:
+                    return None
+                idx = k
+    if idx <= 0 or idx == len(body) - 1:
+        return None
+    return body[:idx], body[idx + 1:]
 
 
 def frac(s):
-    """{a/b} -> small stacked fraction."""
-    return _FRAC.sub(r'<span class="frac"><span>\1</span><span>\2</span></span>', s)
+    """{a/b} -> full-size stacked fraction (numerals at 1em, bar on the math axis)."""
+    def rep(m):
+        sp = _split_frac(m.group(1))
+        if not sp:
+            return m.group(0)
+        return '<span class="frac"><span>%s</span><span>%s</span></span>' % sp
+    return _BRACE.sub(rep, s)
+
+
+def rad(s):
+    """√[...] -> radical hook with an overline covering the radicand.
+    Radicands that contain a stacked fraction get a taller hook (class t2)."""
+    def rep(m):
+        inner = m.group(1)
+        cls = "rad t2" if 'class="frac"' in inner else "rad"
+        return '<span class="%s"><span class="rx">%s</span></span>' % (cls, inner)
+    return _RAD.sub(rep, s)
 
 
 def fmath(s):
@@ -154,7 +194,7 @@ def syms(s):
 def render(s):
     if not s:
         return ""
-    return syms(fmath(frac(s)))
+    return syms(fmath(rad(frac(s))))
 
 
 # ---------- HTML ----------
@@ -252,11 +292,25 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
   font-size: 11pt; font-weight: 400; color: #5E584F; line-height: 1.45; }
 .legend span { display: block; white-space: nowrap; }
 
-/* stacked fraction: bar on the math axis (vertical-align: middle) */
+/* stacked fraction: full-size numerals (1em), bar on the math axis */
 .frac { display: inline-flex; flex-direction: column; vertical-align: middle; line-height: 1.0;
-  font-size: .8em; margin: 0 .14em; text-align: center; }
-.frac > span:first-child { border-bottom: 1.1px solid currentColor; padding: 0 .14em .05em; }
-.frac > span:last-child { padding: .05em .14em 0; }
+  font-size: 1em; margin: 0 .18em; text-align: center; }
+.frac > span:first-child { border-bottom: 1.4px solid currentColor; padding: 0 .17em .07em; }
+.frac > span:last-child { padding: .07em .17em 0; }
+/* tall parentheses around a stacked fraction: (a/2)^2, (l1/l2)^2 */
+.bp { font-size: 1.5em; font-weight: 400; line-height: 0; vertical-align: -.07em; }
+
+/* radical: hook + overline covering the whole radicand */
+.rad { white-space: nowrap; }
+.rad::before { content: "\221A"; font-family: "Cambria Math", "Cambria", serif; font-size: 1.5em;
+  line-height: 1; vertical-align: -.12em; }
+.rad > .rx { display: inline-block; line-height: 1.06; border-top: 1.7px solid currentColor;
+  padding: .18em .14em 0 .02em; margin-left: -.04em; }
+.rad.t2::before { font-size: 2.3em; vertical-align: -.3em; }
+.rad.t2 > .rx { padding-top: .2em; }
+.frac .rad::before { font-size: 1.18em; vertical-align: -.08em; }
+.frac .rad > .rx { padding-top: .1em; }
+.rmain sub { font-size: .66em; vertical-align: -.22em; line-height: 0; }
 
 /* solid figures */
 .sol { fill: none; stroke: #1C1A17; stroke-width: 2.3; stroke-linejoin: round; stroke-linecap: round; }
@@ -448,6 +502,7 @@ body[data-lang="zh"] .topbar .t .tzh { display: inline; }
   .card.hz .fig, .card.hz.narrow .fig { order: 2; flex: none; margin: 8px 0 4px; }
   .card.hz .reasons { order: 3; margin-top: 2px; }
   .card.hz .rmain { font-size: 13pt; line-height: 1.4; }
+  .card.hz.narrow .rmain { font-size: 12.3pt; }
   .card { padding: 14px 14px 13px; box-shadow: 0 6px 16px -12px rgba(28, 26, 23, .30); }
   .card.hasleg { padding-bottom: 60px; }
   .legend { right: 14px; bottom: 11px; font-size: 10.2pt; }
