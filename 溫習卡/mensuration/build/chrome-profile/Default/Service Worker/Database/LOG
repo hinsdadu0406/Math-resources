@@ -1,0 +1,5 @@
+2026/12/30-19:47:14.772 cdbc Recovering log #3
+2026/12/30-19:47:14.772 cdbc Level-0 table #5: started
+2026/12/30-19:47:14.773 cdbc Level-0 table #5: 1280 bytes OK
+2026/12/30-19:47:14.780 cdbc Delete type=0 #3
+2026/12/30-19:47:14.780 cdbc Delete type=3 #2

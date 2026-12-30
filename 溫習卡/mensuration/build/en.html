@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Mensuration - Keyword to Formula (Brand edition)</title><style>
+@font-face { font-family: "League Gothic"; font-style: normal; font-weight: 400;
+  src: url("../fonts/league-gothic-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Noto Serif TC Display"; font-style: normal; font-weight: 900;
+  src: url("../fonts/noto-serif-tc-900-subset.woff2") format("woff2"); font-display: swap; }
+
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #F4F0E7; }
+body {
+  font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", Arial, sans-serif;
+  color: #1C1A17; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.page {
+  width: 210mm; height: 297mm; background: #F4F0E7;
+  margin: 0 auto 8mm; padding: 8.2mm 9mm 5.4mm;
+  display: flex; flex-direction: column; overflow: hidden; position: relative;
+}
+.page + .page { break-before: page; }
+@media print {
+  html, body { background: #F4F0E7; }
+  .page { margin: 0; box-shadow: none !important; }
+  .card { box-shadow: none !important; }
+}
+
+/* masthead: brand red band + gold logo (left) + deck title (right) */
+.mast { display: flex; align-items: center; justify-content: space-between; background: #66101F; padding: 3mm 4.4mm; }
+.mast img { display: block; height: 14.5mm; width: auto; }
+.masttitle { color: #E3BF53; line-height: 1; white-space: nowrap; }
+.masttitle.en { font-family: "League Gothic", "Arial Narrow", Impact, sans-serif; font-weight: 400; font-size: 17pt; letter-spacing: .085em; text-transform: uppercase; }
+.masttitle.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 900; font-size: 15.5pt; letter-spacing: .14em; padding-right: .14em; }
+
+/* family title row */
+.tblock { display: flex; justify-content: space-between; align-items: flex-end; padding: 2.7mm 0 2.2mm; border-bottom: 1px solid #DDD6C8; margin-bottom: 3.4mm; }
+h1.en { font-family: "League Gothic", "Arial Narrow", Impact, sans-serif; font-weight: 400; font-size: 26pt; letter-spacing: .055em;
+  line-height: 1; color: #1C1A17; text-transform: uppercase; }
+h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 900; font-size: 19.5pt; letter-spacing: .1em;
+  line-height: 1.12; color: #1C1A17; }
+.pg { font-family: "League Gothic", "Arial Narrow", Impact, sans-serif; font-size: 17pt; color: #737373; letter-spacing: .07em; line-height: 1; padding-bottom: .7mm; }
+.pg b { color: #66101F; font-weight: 400; }
+
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr; gap: 4.4mm; }
+.grid.hzgrid { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+.grid.one { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+
+.card.hz { display: flex; flex-direction: row; align-items: center; gap: 5mm; padding: 3.4mm 4.6mm; }
+.card.hz .fig { flex: 0 0 42%; margin: 0; align-self: stretch; min-height: 0; }
+.card.hz.narrow .fig { flex: 0 0 33%; }
+.card.hz .hcol { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6mm; }
+.card.hz .chead { padding-bottom: 2.6mm; }
+.card.hz .rmain { font-size: 17pt; line-height: 1.5; }
+
+.card.solo { padding: 5mm 6mm 5.5mm; }
+.card.solo .chead { gap: 3.2mm; padding-bottom: 3mm; }
+.card.solo .num { font-size: 32pt; min-width: 12mm; }
+.card.solo .kw.enkw, .card.solo .kw.zhkw { font-size: 25pt; }
+.card.solo .kw.zhkw { letter-spacing: .08em; }
+.card.solo .fig { margin: 1.5mm 0; }
+.card.solo .fig .lbl, .card.solo .fig .dimlbl { font-size: 13.5px; }
+.card.solo .reasons { gap: 3.6mm; }
+.card.solo .rmain { font-size: 19pt; line-height: 1.45; }
+
+.card { position: relative; background: #FFFFFF; border: 1px solid #DDD6C8;
+  padding: 3.4mm 4mm 3.2mm; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 8px 20px -14px rgba(28, 26, 23, .35); }
+
+.chead { display: flex; align-items: center; gap: 2.6mm; padding-bottom: 2.1mm; border-bottom: 1px solid #DDD6C8; }
+.num { flex: 0 0 auto; font-family: "League Gothic", "Arial Narrow", Impact, sans-serif; font-size: 21pt; color: #66101F;
+  letter-spacing: .03em; line-height: .9; min-width: 6.8mm; }
+.vr { width: 1px; align-self: stretch; background: #DDD6C8; }
+.kw { color: #1C1A17; line-height: 1.16; }
+.kw.enkw { font-family: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif; font-weight: 900; font-size: 18.5pt; letter-spacing: 0; line-height: 1.16; }
+.kw.zhkw { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 900; font-size: 18.5pt; letter-spacing: .06em; line-height: 1.24; }
+.tag { margin-left: auto; flex: 0 0 auto; align-self: center; font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 8pt; font-weight: 700; letter-spacing: .06em; color: #66101F; background: #FAF2DA;
+  border: 1px solid #E3BF53; padding: .7mm 1.7mm; line-height: 1; white-space: nowrap; }
+
+.fig { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin: 1mm 0 1.2mm; }
+.fig svg { width: 100%; height: 100%; display: block; }
+.fcap { text-align: center; font-size: 9pt; font-weight: 600; color: #5E584F; line-height: 1.25; margin: .9mm 0 0; }
+
+.reasons { list-style: none; display: flex; flex-direction: column; gap: 2.6mm; }
+.reasons li { border-left: 2.5px solid #66101F; padding-left: 2.8mm; }
+.rmain { display: inline; font-size: 17pt; font-weight: 400; color: #1C1A17; line-height: 1.45; }
+.sym { font-family: "Cambria Math", "Cambria", "Times New Roman", serif; font-weight: 400; }
+.rmain i, .legend i, .fcap i { font-family: "Cambria", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.06em; }
+
+/* small hints: bottom-right corner of the card, e.g. A = base area */
+.legend { position: absolute; right: 4.6mm; bottom: 2.4mm; text-align: right;
+  font-size: 11pt; font-weight: 400; color: #5E584F; line-height: 1.45; }
+.legend span { display: block; white-space: nowrap; }
+
+/* stacked fraction: full-size numerals (1em), bar on the math axis */
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; line-height: 1.0;
+  font-size: 1em; margin: 0 .18em; text-align: center; }
+.frac > span:first-child { border-bottom: 1.4px solid currentColor; padding: 0 .17em .07em; }
+.frac > span:last-child { padding: .07em .17em 0; }
+/* tall parentheses around a stacked fraction: (a/2)^2, (l1/l2)^2 */
+.bp { font-size: 1.5em; font-weight: 400; line-height: 0; vertical-align: -.07em; }
+
+/* radical: hook + overline covering the whole radicand */
+.rad { white-space: nowrap; }
+.rad::before { content: "\221A"; font-family: "Cambria Math", "Cambria", serif; font-size: 1.5em;
+  line-height: 1; vertical-align: -.12em; }
+.rad > .rx { display: inline-block; line-height: 1.06; border-top: 1.7px solid currentColor;
+  padding: .18em .14em 0 .02em; margin-left: -.04em; }
+.rad.t2::before { font-size: 2.3em; vertical-align: -.2425em; }
+.rad.t2 > .rx { padding-top: .2em; }
+.frac .rad::before { font-size: 1.18em; vertical-align: -.08em; }
+.frac .rad > .rx { padding-top: .1em; }
+.rmain sub { font-size: .66em; vertical-align: -.22em; line-height: 0; }
+
+/* solid figures */
+.sol { fill: none; stroke: #1C1A17; stroke-width: 2.3; stroke-linejoin: round; stroke-linecap: round; }
+.hid { fill: none; stroke: #8C877C; stroke-width: 1.8; stroke-dasharray: 4 4; stroke-linecap: round; }
+.dim { fill: none; stroke: #66101F; stroke-width: 1.8; stroke-linecap: round; }
+.mk { stroke: #66101F; stroke-width: 1.9; stroke-linecap: round; }
+.pt { fill: #66101F; }
+.lbl { font-family: "Cambria", "Times New Roman", serif; font-style: italic; font-size: 21px; fill: #1C1A17; }
+.dimlbl { font-family: "Cambria", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 21px; fill: #66101F; }
+
+.pfoot { display: flex; justify-content: space-between; align-items: center;
+  margin-top: 2.8mm; padding-top: 1.8mm; border-top: 1px solid #DDD6C8; font-size: 7.4pt; color: #737373; letter-spacing: .08em; line-height: 1; }
+.pfoot img { display: block; height: 8.4mm; width: auto; }
+.pfoot .handle { font-family: "Segoe UI", Arial, sans-serif; letter-spacing: .1em; }
+</style></head>
+<body>
+<div class="page"><div class="mast"><img src="../assets/logo-gold.png" alt="數尖 Math Gym"><span class="masttitle en">Mensuration</span></div><div class="tblock"><h1 class="en">PRISM · CYLINDER</h1><div class="pg"><b>01</b> / 05</div></div><div class="grid hzgrid"><section class="card hz hasleg">
+  <div class="fig"><svg viewBox="110 37 142 155" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><line x1="168.0" y1="153.0" x2="219.4" y2="164.7" class="hid"/><line x1="116.6" y1="164.7" x2="168.0" y2="153.0" class="hid"/><line x1="168.0" y1="153.0" x2="168.0" y2="43.0" class="hid"/><line x1="219.4" y1="164.7" x2="199.7" y2="183.8" class="sol"/><line x1="199.7" y1="183.8" x2="136.3" y2="183.8" class="sol"/><line x1="136.3" y1="183.8" x2="116.6" y2="164.7" class="sol"/><line x1="219.4" y1="164.7" x2="219.4" y2="54.7" class="sol"/><line x1="199.7" y1="183.8" x2="199.7" y2="73.8" class="sol"/><line x1="136.3" y1="183.8" x2="136.3" y2="73.8" class="sol"/><line x1="116.6" y1="164.7" x2="116.6" y2="54.7" class="sol"/><path d="M168.0,43.0 L219.4,54.7 L199.7,73.8 L136.3,73.8 L116.6,54.7 Z" class="sol" style="fill:#FFFFFF"/><text x="168.0" y="179.0" class="lbl" text-anchor="middle">A</text><text x="232.4" y="119.0" class="dimlbl" text-anchor="start">h</text></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">01</div><div class="vr"></div>
+      <div class="kw enkw">prism</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain">volume = Ah</span></li><li><span class="rmain">total surface area = 2<i>A</i> + Ph</span></li></ul>
+  </div>
+  <div class="legend"><span><i>A</i> = base area</span><span><i>P</i> = perimeter of base</span></div>
+</section><section class="card hz">
+  <div class="fig"><svg viewBox="104 53 138 138" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><path d="M110.0,170.0 L110.1,169.2 L110.3,168.3 L110.8,167.5 L111.4,166.7 L112.1,165.8 L113.0,165.0 L114.1,164.3 L115.3,163.5 L116.7,162.7 L118.3,162.0 L120.0,161.3 L121.8,160.6 L123.7,160.0 L125.8,159.4 L128.0,158.8 L130.3,158.3 L132.8,157.8 L135.3,157.3 L137.9,156.9 L140.6,156.5 L143.3,156.1 L146.2,155.8 L149.1,155.6 L152.0,155.4 L155.0,155.2 L158.0,155.1 L161.0,155.0 L164.0,155.0 L167.0,155.0 L170.0,155.1 L173.0,155.2 L176.0,155.4 L178.9,155.6 L181.8,155.8 L184.7,156.1 L187.4,156.5 L190.1,156.9 L192.7,157.3 L195.2,157.8 L197.7,158.3 L200.0,158.8 L202.2,159.4 L204.3,160.0 L206.2,160.6 L208.0,161.3 L209.7,162.0 L211.3,162.7 L212.7,163.5 L213.9,164.3 L215.0,165.0 L215.9,165.8 L216.6,166.7 L217.2,167.5 L217.7,168.3 L217.9,169.2 L218.0,170.0" class="hid" style="fill:none"/><path d="M218.0,170.0 L217.9,170.8 L217.7,171.7 L217.2,172.5 L216.6,173.3 L215.9,174.2 L215.0,175.0 L213.9,175.7 L212.7,176.5 L211.3,177.3 L209.7,178.0 L208.0,178.7 L206.2,179.4 L204.3,180.0 L202.2,180.6 L200.0,181.2 L197.7,181.7 L195.2,182.2 L192.7,182.7 L190.1,183.1 L187.4,183.5 L184.7,183.9 L181.8,184.2 L178.9,184.4 L176.0,184.6 L173.0,184.8 L170.0,184.9 L167.0,185.0 L164.0,185.0 L161.0,185.0 L158.0,184.9 L155.0,184.8 L152.0,184.6 L149.1,184.4 L146.2,184.2 L143.3,183.9 L140.6,183.5 L137.9,183.1 L135.3,182.7 L132.8,182.2 L130.3,181.7 L128.0,181.2 L125.8,180.6 L123.7,180.0 L121.8,179.4 L120.0,178.7 L118.3,178.0 L116.7,177.3 L115.3,176.5 L114.1,175.7 L113.0,175.0 L112.1,174.2 L111.4,173.3 L110.8,172.5 L110.3,171.7 L110.1,170.8 L110.0,170.0" class="sol" style="fill:none"/><line x1="110.0" y1="74.0" x2="110.0" y2="170.0" class="sol"/><line x1="218.0" y1="74.0" x2="218.0" y2="170.0" class="sol"/><ellipse cx="164.0" cy="74.0" rx="54.0" ry="15.0" class="sol" style="fill:#FFFFFF"/><line x1="164.0" y1="74.0" x2="164.0" y2="170.0" class="dim"/><line x1="164.0" y1="170.0" x2="218.0" y2="170.0" class="dim"/><text x="153.0" y="126.0" class="dimlbl" text-anchor="end">h</text><text x="227.0" y="175.0" class="dimlbl" text-anchor="start">r</text></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">02</div><div class="vr"></div>
+      <div class="kw enkw">cylinder</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain">curved surface area = 2<span class="sym">π</span><i>rh</i></span></li><li><span class="rmain">total surface area = 2<span class="sym">π</span><i>r</i><span class="sym">²</span> + 2<span class="sym">π</span><i>rh</i></span></li><li><span class="rmain">volume = <span class="sym">π</span><i>r</i><span class="sym">²</span><i>h</i></span></li></ul>
+  </div>
+  
+</section></div><div class="pfoot"><img src="../assets/logo-grey.png" alt=""><span class="handle">@DSE.MATHGYM</span></div></div>
+<div class="page"><div class="mast"><img src="../assets/logo-gold.png" alt="數尖 Math Gym"><span class="masttitle en">Mensuration</span></div><div class="tblock"><h1 class="en">PYRAMID · CONE</h1><div class="pg"><b>02</b> / 05</div></div><div class="grid hzgrid"><section class="card hz hasleg">
+  <div class="fig"><svg viewBox="106 36 116 148" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><line x1="208.0" y1="148.0" x2="140.0" y2="140.0" class="hid"/><line x1="112.0" y1="174.0" x2="216.0" y2="178.0" class="sol"/><line x1="216.0" y1="178.0" x2="208.0" y2="148.0" class="sol"/><line x1="140.0" y1="140.0" x2="112.0" y2="174.0" class="sol"/><line x1="168.0" y1="42.0" x2="112.0" y2="174.0" class="sol"/><line x1="168.0" y1="42.0" x2="216.0" y2="178.0" class="sol"/><line x1="168.0" y1="42.0" x2="208.0" y2="148.0" class="sol"/><line x1="168.0" y1="42.0" x2="140.0" y2="140.0" class="sol"/><line x1="168.0" y1="42.0" x2="169.0" y2="160.0" class="dim"/><text x="174.0" y="111.0" class="dimlbl" text-anchor="start">h</text><text x="152.0" y="169.0" class="lbl" text-anchor="middle">A</text></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">03</div><div class="vr"></div>
+      <div class="kw enkw">pyramid</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain">volume = <span class="frac"><span>1</span><span>3</span></span>Ah</span></li><li><span class="rmain">total surface area = <i>A</i> + lateral area</span></li></ul>
+  </div>
+  <div class="legend"><span><i>A</i> = base area</span></div>
+</section><section class="card hz">
+  <div class="fig"><svg viewBox="106 28 131 167" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><path d="M112.0,174.0 L112.1,173.2 L112.3,172.3 L112.7,171.5 L113.3,170.7 L114.0,169.8 L114.9,169.0 L116.0,168.3 L117.1,167.5 L118.5,166.7 L120.0,166.0 L121.6,165.3 L123.3,164.6 L125.2,164.0 L127.2,163.4 L129.3,162.8 L131.6,162.3 L133.9,161.8 L136.3,161.3 L138.8,160.9 L141.4,160.5 L144.1,160.1 L146.8,159.8 L149.6,159.6 L152.4,159.4 L155.3,159.2 L158.2,159.1 L161.1,159.0 L164.0,159.0 L166.9,159.0 L169.8,159.1 L172.7,159.2 L175.6,159.4 L178.4,159.6 L181.2,159.8 L183.9,160.1 L186.6,160.5 L189.2,160.9 L191.7,161.3 L194.1,161.8 L196.4,162.3 L198.7,162.8 L200.8,163.4 L202.8,164.0 L204.7,164.6 L206.4,165.3 L208.0,166.0 L209.5,166.7 L210.9,167.5 L212.0,168.3 L213.1,169.0 L214.0,169.8 L214.7,170.7 L215.3,171.5 L215.7,172.3 L215.9,173.2 L216.0,174.0" class="hid" style="fill:none"/><path d="M216.0,174.0 L215.9,174.8 L215.7,175.7 L215.3,176.5 L214.7,177.3 L214.0,178.2 L213.1,179.0 L212.0,179.7 L210.9,180.5 L209.5,181.3 L208.0,182.0 L206.4,182.7 L204.7,183.4 L202.8,184.0 L200.8,184.6 L198.7,185.2 L196.4,185.7 L194.1,186.2 L191.7,186.7 L189.2,187.1 L186.6,187.5 L183.9,187.9 L181.2,188.2 L178.4,188.4 L175.6,188.6 L172.7,188.8 L169.8,188.9 L166.9,189.0 L164.0,189.0 L161.1,189.0 L158.2,188.9 L155.3,188.8 L152.4,188.6 L149.6,188.4 L146.8,188.2 L144.1,187.9 L141.4,187.5 L138.8,187.1 L136.3,186.7 L133.9,186.2 L131.6,185.7 L129.3,185.2 L127.2,184.6 L125.2,184.0 L123.3,183.4 L121.6,182.7 L120.0,182.0 L118.5,181.3 L117.1,180.5 L116.0,179.7 L114.9,179.0 L114.0,178.2 L113.3,177.3 L112.7,176.5 L112.3,175.7 L112.1,174.8 L112.0,174.0" class="sol" style="fill:none"/><line x1="164.0" y1="34.0" x2="112.0" y2="174.0" class="sol"/><line x1="164.0" y1="34.0" x2="216.0" y2="174.0" class="sol"/><line x1="164.0" y1="34.0" x2="164.0" y2="174.0" class="dim"/><line x1="164.0" y1="174.0" x2="216.0" y2="174.0" class="dim"/><text x="160.0" y="107.0" class="dimlbl" text-anchor="end">h</text><text x="225.0" y="179.0" class="dimlbl" text-anchor="start">r</text><text x="204.1" y="104.8" class="dimlbl" text-anchor="start">ℓ</text></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">04</div><div class="vr"></div>
+      <div class="kw enkw">cone</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain">curved surface area = <span class="sym">π</span><i>rℓ</i></span></li><li><span class="rmain">total surface area = <span class="sym">π</span><i>r</i><span class="sym">²</span> + <span class="sym">π</span><i>rℓ</i></span></li><li><span class="rmain">volume = <span class="frac"><span>1</span><span>3</span></span><span class="sym">π</span><i>r</i><span class="sym">²</span><i>h</i></span></li></ul>
+  </div>
+  
+</section><section class="card hz hasleg">
+  <div class="fig"><svg viewBox="106 30 142 172" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><line x1="238.0" y1="154.0" x2="134.0" y2="154.0" class="hid"/><line x1="175.0" y1="36.0" x2="134.0" y2="154.0" class="hid"/><line x1="112.0" y1="176.0" x2="216.0" y2="176.0" class="sol"/><line x1="216.0" y1="176.0" x2="238.0" y2="154.0" class="sol"/><line x1="134.0" y1="154.0" x2="112.0" y2="176.0" class="sol"/><line x1="175.0" y1="36.0" x2="112.0" y2="176.0" class="sol"/><line x1="175.0" y1="36.0" x2="216.0" y2="176.0" class="sol"/><line x1="175.0" y1="36.0" x2="238.0" y2="154.0" class="sol"/><line x1="175.0" y1="36.0" x2="175.0" y2="165.0" class="dim"/><line x1="175.0" y1="36.0" x2="227.0" y2="165.0" class="dim"/><text x="170.0" y="104.5" class="dimlbl" text-anchor="end">h</text><text x="214.9" y="100.9" class="dimlbl" text-anchor="start">ℓ</text><text x="164.0" y="193.0" class="dimlbl" text-anchor="middle">a</text></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">05</div><div class="vr"></div>
+      <div class="kw enkw">square pyramid</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain">volume = <span class="frac"><span>1</span><span>3</span></span><i>a</i><span class="sym">²</span><i>h</i></span></li><li><span class="rmain">total surface area = <i>a</i><span class="sym">²</span> + 2<i>aℓ</i></span></li><li><span class="rmain"><i>ℓ</i> = <span class="rad t2"><span class="rx"><i>h</i><span class="sym">²</span> + <span class="bp">(</span><span class="frac"><span><i>a</i></span><span>2</span></span><span class="bp">)</span><span class="sym">²</span></span></span></span></li></ul>
+  </div>
+  <div class="legend"><span><i>ℓ</i> = slant height</span></div>
+</section></div><div class="pfoot"><img src="../assets/logo-grey.png" alt=""><span class="handle">@DSE.MATHGYM</span></div></div>
+<div class="page"><div class="mast"><img src="../assets/logo-gold.png" alt="數尖 Math Gym"><span class="masttitle en">Mensuration</span></div><div class="tblock"><h1 class="en">REGULAR TETRAHEDRON</h1><div class="pg"><b>03</b> / 05</div></div><div class="grid one"><section class="card solo">
+  <div class="chead"><div class="num">06</div><div class="vr"></div>
+    <div class="kw enkw">regular tetrahedron</div>
+  </div>
+  <div class="fig"><svg viewBox="86 32 166 164" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><line x1="99.5" y1="137.2" x2="240.5" y2="153.1" class="hid"/><line x1="99.5" y1="137.2" x2="125.6" y2="182.8" class="sol"/><line x1="125.6" y1="182.8" x2="240.5" y2="153.1" class="sol"/><line x1="155.2" y1="41.2" x2="99.5" y2="137.2" class="sol"/><line x1="155.2" y1="41.2" x2="125.6" y2="182.8" class="sol"/><line x1="155.2" y1="41.2" x2="240.5" y2="153.1" class="sol"/><line x1="109.6" y1="161.7" x2="115.5" y2="158.3" class="mk"/><line x1="183.9" y1="171.2" x2="182.2" y2="164.7" class="mk"/><line x1="170.4" y1="141.7" x2="169.6" y2="148.5" class="mk"/><line x1="124.4" y1="87.5" x2="130.3" y2="90.9" class="mk"/><line x1="137.1" y1="111.3" x2="143.7" y2="112.7" class="mk"/><line x1="195.1" y1="99.2" x2="200.5" y2="95.1" class="mk"/><line x1="155.2" y1="41.2" x2="155.2" y2="157.7" class="dim"/><text x="163.2" y="106.5" class="dimlbl" text-anchor="start">h</text><text x="99.5" y="174.5" class="dimlbl" text-anchor="middle">a</text></g></svg></div>
+  <ul class="reasons"><li><span class="rmain">base area = <span class="frac"><span><span class="rad"><span class="rx">3</span></span></span><span>4</span></span><i>a</i><span class="sym">²</span></span></li><li><span class="rmain">height = <span class="rad t2"><span class="rx"><span class="frac"><span>2</span><span>3</span></span></span></span> <i>a</i></span></li><li><span class="rmain">total surface area = <span class="rad"><span class="rx">3</span></span> <i>a</i><span class="sym">²</span></span></li><li><span class="rmain">volume = <span class="frac"><span><span class="rad"><span class="rx">2</span></span></span><span>12</span></span><i>a</i><span class="sym">³</span></span></li></ul>
+</section></div><div class="pfoot"><img src="../assets/logo-grey.png" alt=""><span class="handle">@DSE.MATHGYM</span></div></div>
+<div class="page"><div class="mast"><img src="../assets/logo-gold.png" alt="數尖 Math Gym"><span class="masttitle en">Mensuration</span></div><div class="tblock"><h1 class="en">SPHERE · HEMISPHERE</h1><div class="pg"><b>04</b> / 05</div></div><div class="grid hzgrid"><section class="card hz">
+  <div class="fig"><svg viewBox="94 40 170 144" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><circle cx="168.0" cy="112.0" r="64.0" class="sol"/><path d="M104.0,112.0 L104.1,111.0 L104.4,110.0 L104.9,109.0 L105.6,108.0 L106.5,107.0 L107.6,106.1 L108.9,105.1 L110.3,104.2 L112.0,103.3 L113.8,102.4 L115.8,101.6 L118.0,100.8 L120.3,100.0 L122.7,99.3 L125.4,98.6 L128.1,97.9 L131.0,97.3 L133.9,96.8 L137.0,96.2 L140.2,95.8 L143.5,95.4 L146.9,95.0 L150.3,94.7 L153.8,94.5 L157.3,94.3 L160.8,94.1 L164.4,94.0 L168.0,94.0 L171.6,94.0 L175.2,94.1 L178.7,94.3 L182.2,94.5 L185.7,94.7 L189.1,95.0 L192.5,95.4 L195.8,95.8 L199.0,96.2 L202.1,96.8 L205.0,97.3 L207.9,97.9 L210.6,98.6 L213.3,99.3 L215.7,100.0 L218.0,100.8 L220.2,101.6 L222.2,102.4 L224.0,103.3 L225.7,104.2 L227.1,105.1 L228.4,106.1 L229.5,107.0 L230.4,108.0 L231.1,109.0 L231.6,110.0 L231.9,111.0 L232.0,112.0" class="hid" style="fill:none"/><path d="M232.0,112.0 L231.9,113.0 L231.6,114.0 L231.1,115.0 L230.4,116.0 L229.5,117.0 L228.4,117.9 L227.1,118.9 L225.7,119.8 L224.0,120.7 L222.2,121.6 L220.2,122.4 L218.0,123.2 L215.7,124.0 L213.3,124.7 L210.6,125.4 L207.9,126.1 L205.0,126.7 L202.1,127.2 L199.0,127.8 L195.8,128.2 L192.5,128.6 L189.1,129.0 L185.7,129.3 L182.2,129.5 L178.7,129.7 L175.2,129.9 L171.6,130.0 L168.0,130.0 L164.4,130.0 L160.8,129.9 L157.3,129.7 L153.8,129.5 L150.3,129.3 L146.9,129.0 L143.5,128.6 L140.2,128.2 L137.0,127.8 L133.9,127.2 L131.0,126.7 L128.1,126.1 L125.4,125.4 L122.7,124.7 L120.3,124.0 L118.0,123.2 L115.8,122.4 L113.8,121.6 L112.0,120.7 L110.3,119.8 L108.9,118.9 L107.6,117.9 L106.5,117.0 L105.6,116.0 L104.9,115.0 L104.4,114.0 L104.1,113.0 L104.0,112.0" class="sol" style="fill:none"/><line x1="168.0" y1="112.0" x2="232.0" y2="112.0" class="dim"/><text x="246.0" y="117.0" class="dimlbl" text-anchor="start">r</text><circle cx="168.0" cy="112.0" r="2.0" class="pt"/></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">07</div><div class="vr"></div>
+      <div class="kw enkw">sphere</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain">total surface area = 4<span class="sym">π</span><i>r</i><span class="sym">²</span></span></li><li><span class="rmain">volume = <span class="frac"><span>4</span><span>3</span></span><span class="sym">π</span><i>r</i><span class="sym">³</span></span></li></ul>
+  </div>
+  
+</section><section class="card hz">
+  <div class="fig"><svg viewBox="94 66 172 105" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><path d="M108.0,92.0 L108.1,95.6 L108.3,99.1 L108.7,102.6 L109.3,106.1 L110.0,109.6 L110.9,113.0 L112.0,116.4 L113.2,119.7 L114.5,122.9 L116.0,126.0 L117.7,129.0 L119.5,132.0 L121.4,134.8 L123.4,137.5 L125.6,140.1 L127.9,142.5 L130.2,144.8 L132.7,147.0 L135.3,149.0 L138.0,150.9 L140.8,152.6 L143.6,154.1 L146.5,155.5 L149.5,156.7 L152.5,157.7 L155.5,158.5 L158.6,159.2 L161.7,159.6 L164.9,159.9 L168.0,160.0 L171.1,159.9 L174.3,159.6 L177.4,159.2 L180.5,158.5 L183.5,157.7 L186.5,156.7 L189.5,155.5 L192.4,154.1 L195.2,152.6 L198.0,150.9 L200.7,149.0 L203.3,147.0 L205.8,144.8 L208.1,142.5 L210.4,140.1 L212.6,137.5 L214.6,134.8 L216.5,132.0 L218.3,129.0 L220.0,126.0 L221.5,122.9 L222.8,119.7 L224.0,116.4 L225.1,113.0 L226.0,109.6 L226.7,106.1 L227.3,102.6 L227.7,99.1 L227.9,95.6 L228.0,92.0" class="sol" style="fill:none"/><ellipse cx="168.0" cy="92.0" rx="60.0" ry="15.0" class="sol" style="fill:#FFFFFF"/><line x1="168.0" y1="92.0" x2="228.0" y2="92.0" class="dim"/><text x="242.0" y="97.0" class="dimlbl" text-anchor="start">r</text><circle cx="168.0" cy="92.0" r="2.0" class="pt"/></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">08</div><div class="vr"></div>
+      <div class="kw enkw">hemisphere</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain">curved surface area = 2<span class="sym">π</span><i>r</i><span class="sym">²</span></span></li><li><span class="rmain">total surface area = 3<span class="sym">π</span><i>r</i><span class="sym">²</span></span></li><li><span class="rmain">volume = <span class="frac"><span>2</span><span>3</span></span><span class="sym">π</span><i>r</i><span class="sym">³</span></span></li></ul>
+  </div>
+  
+</section></div><div class="pfoot"><img src="../assets/logo-grey.png" alt=""><span class="handle">@DSE.MATHGYM</span></div></div>
+<div class="page"><div class="mast"><img src="../assets/logo-gold.png" alt="數尖 Math Gym"><span class="masttitle en">Mensuration</span></div><div class="tblock"><h1 class="en">FRUSTUM · SIMILAR SOLIDS</h1><div class="pg"><b>05</b> / 05</div></div><div class="grid hzgrid"><section class="card hz narrow">
+  <div class="fig"><svg viewBox="100 56 148 136" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><path d="M106.0,170.0 L106.1,169.1 L106.4,168.2 L106.8,167.3 L107.5,166.4 L108.3,165.6 L109.3,164.7 L110.4,163.9 L111.7,163.1 L113.2,162.3 L114.9,161.5 L116.7,160.7 L118.7,160.0 L120.8,159.3 L123.0,158.7 L125.4,158.1 L127.8,157.5 L130.4,157.0 L133.1,156.5 L135.9,156.0 L138.8,155.6 L141.8,155.2 L144.8,154.9 L147.9,154.6 L151.1,154.4 L154.3,154.2 L157.5,154.1 L160.7,154.0 L164.0,154.0 L167.3,154.0 L170.5,154.1 L173.7,154.2 L176.9,154.4 L180.1,154.6 L183.2,154.9 L186.2,155.2 L189.2,155.6 L192.1,156.0 L194.9,156.5 L197.6,157.0 L200.2,157.5 L202.6,158.1 L205.0,158.7 L207.2,159.3 L209.3,160.0 L211.3,160.7 L213.1,161.5 L214.8,162.3 L216.3,163.1 L217.6,163.9 L218.7,164.7 L219.7,165.6 L220.5,166.4 L221.2,167.3 L221.6,168.2 L221.9,169.1 L222.0,170.0" class="hid" style="fill:none"/><path d="M222.0,170.0 L221.9,170.9 L221.6,171.8 L221.2,172.7 L220.5,173.6 L219.7,174.4 L218.7,175.3 L217.6,176.1 L216.3,176.9 L214.8,177.7 L213.1,178.5 L211.3,179.3 L209.3,180.0 L207.2,180.7 L205.0,181.3 L202.6,181.9 L200.2,182.5 L197.6,183.0 L194.9,183.5 L192.1,184.0 L189.2,184.4 L186.2,184.8 L183.2,185.1 L180.1,185.4 L176.9,185.6 L173.7,185.8 L170.5,185.9 L167.3,186.0 L164.0,186.0 L160.7,186.0 L157.5,185.9 L154.3,185.8 L151.1,185.6 L147.9,185.4 L144.8,185.1 L141.8,184.8 L138.8,184.4 L135.9,184.0 L133.1,183.5 L130.4,183.0 L127.8,182.5 L125.4,181.9 L123.0,181.3 L120.8,180.7 L118.7,180.0 L116.7,179.3 L114.9,178.5 L113.2,177.7 L111.7,176.9 L110.4,176.1 L109.3,175.3 L108.3,174.4 L107.5,173.6 L106.8,172.7 L106.4,171.8 L106.1,170.9 L106.0,170.0" class="sol" style="fill:none"/><line x1="132.0" y1="72.0" x2="106.0" y2="170.0" class="sol"/><line x1="196.0" y1="72.0" x2="222.0" y2="170.0" class="sol"/><ellipse cx="164.0" cy="72.0" rx="32.0" ry="10.0" class="sol" style="fill:#FFFFFF"/><line x1="164.0" y1="72.0" x2="164.0" y2="170.0" class="dim"/><line x1="164.0" y1="72.0" x2="196.0" y2="72.0" class="dim"/><line x1="164.0" y1="170.0" x2="222.0" y2="170.0" class="dim"/><text x="153.0" y="124.0" class="dimlbl" text-anchor="end">h</text><text x="208.0" y="77.0" class="dimlbl" text-anchor="start">r</text><text x="230.0" y="175.0" class="dimlbl" text-anchor="start">R</text><text x="223.5" y="123.2" class="dimlbl" text-anchor="start">ℓ</text></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">09</div><div class="vr"></div>
+      <div class="kw enkw">frustum</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain">curved surface area = <span class="sym">π</span>(<i>r</i> + <i>R</i>)<i>ℓ</i></span></li><li><span class="rmain">total surface area = <span class="sym">π</span>(<i>r</i> + <i>R</i>)<i>ℓ</i> + <span class="sym">π</span><i>r</i><span class="sym">²</span> + <span class="sym">π</span><i>R</i><span class="sym">²</span></span></li><li><span class="rmain">volume = <span class="frac"><span>1</span><span>3</span></span><span class="sym">π</span><i>h</i>(<i>r</i><span class="sym">²</span> + rR + <i>R</i><span class="sym">²</span>)</span></li></ul>
+  </div>
+  
+</section><section class="card hz hasleg">
+  <div class="fig"><svg viewBox="52 67 242 151" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet"><g><line x1="75.0" y1="120.0" x2="75.0" y2="166.0" class="hid"/><line x1="75.0" y1="166.0" x2="121.0" y2="166.0" class="hid"/><line x1="58.0" y1="178.0" x2="75.0" y2="166.0" class="hid"/><path d="M58.0,132.0 L104.0,132.0 L104.0,178.0 L58.0,178.0 Z" class="sol" style="fill:none"/><path d="M58.0,132.0 L104.0,132.0 L121.0,120.0 L75.0,120.0 Z" class="sol" style="fill:none"/><path d="M104.0,132.0 L121.0,120.0 L121.0,166.0 L104.0,178.0 Z" class="sol" style="fill:none"/><line x1="202.0" y1="73.0" x2="202.0" y2="159.0" class="hid"/><line x1="202.0" y1="159.0" x2="288.0" y2="159.0" class="hid"/><line x1="174.0" y1="178.0" x2="202.0" y2="159.0" class="hid"/><path d="M174.0,92.0 L260.0,92.0 L260.0,178.0 L174.0,178.0 Z" class="sol" style="fill:none"/><path d="M174.0,92.0 L260.0,92.0 L288.0,73.0 L202.0,73.0 Z" class="sol" style="fill:none"/><path d="M260.0,92.0 L288.0,73.0 L288.0,159.0 L260.0,178.0 Z" class="sol" style="fill:none"/><text x="81.0" y="196.0" class="lbl" text-anchor="middle">ℓ<tspan dy="5" style="font-size:13px">1</tspan></text><text x="217.0" y="196.0" class="lbl" text-anchor="middle">ℓ<tspan dy="5" style="font-size:13px">2</tspan></text></g></svg></div>
+  <div class="hcol">
+    <div class="chead"><div class="num">10</div><div class="vr"></div>
+      <div class="kw enkw">similar solids</div>
+    </div>
+    <ul class="reasons"><li><span class="rmain"><span class="frac"><span><i>A</i><sub>1</sub></span><span><i>A</i><sub>2</sub></span></span> = <span class="bp">(</span><span class="frac"><span><i>ℓ</i><sub>1</sub></span><span><i>ℓ</i><sub>2</sub></span></span><span class="bp">)</span><span class="sym">²</span></span></li><li><span class="rmain"><span class="frac"><span><i>V</i><sub>1</sub></span><span><i>V</i><sub>2</sub></span></span> = <span class="bp">(</span><span class="frac"><span><i>ℓ</i><sub>1</sub></span><span><i>ℓ</i><sub>2</sub></span></span><span class="bp">)</span><span class="sym">³</span></span></li></ul>
+  </div>
+  <div class="legend"><span><i>A</i> = total surface area</span><span><i>V</i> = volume</span></div>
+</section></div><div class="pfoot"><img src="../assets/logo-grey.png" alt=""><span class="handle">@DSE.MATHGYM</span></div></div>
+</body></html>

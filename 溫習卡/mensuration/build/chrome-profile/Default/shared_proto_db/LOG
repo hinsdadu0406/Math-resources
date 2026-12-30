@@ -1,0 +1,5 @@
+2026/12/30-19:47:14.881 cdb8 Recovering log #3
+2026/12/30-19:47:14.881 cdb8 Level-0 table #5: started
+2026/12/30-19:47:14.883 cdb8 Level-0 table #5: 5058 bytes OK
+2026/12/30-19:47:14.889 cdb8 Delete type=0 #3
+2026/12/30-19:47:14.889 cdb8 Delete type=3 #2

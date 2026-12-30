@@ -306,7 +306,7 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
   line-height: 1; vertical-align: -.12em; }
 .rad > .rx { display: inline-block; line-height: 1.06; border-top: 1.7px solid currentColor;
   padding: .18em .14em 0 .02em; margin-left: -.04em; }
-.rad.t2::before { font-size: 2.3em; vertical-align: -.3em; }
+.rad.t2::before { font-size: 2.3em; vertical-align: -.2425em; }
 .rad.t2 > .rx { padding-top: .2em; }
 .frac .rad::before { font-size: 1.18em; vertical-align: -.08em; }
 .frac .rad > .rx { padding-top: .1em; }
