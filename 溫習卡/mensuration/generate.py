@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Math Gym BRAND STANDARD edition — Mensuration revision cards.
 
-10 keyword -> formula cards on 5 A4 pages (2 / 3 / 1 / 2 / 2), bilingual EN / ZH,
+10 keyword -> formula cards on 6 A4 pages (2 / 2 / 1 / 1 / 2 / 2), bilingual EN / ZH,
 brand masthead with gold logo + deck title, DSE-style italic formulas,
 viewer with one-click language toggle and one-click PDF download (PDFs embedded).
 Based on the Math Gym F3 Mensuration notes and Oxford Junior Form 3B Chapter 10
@@ -61,7 +61,7 @@ CARDS = [
        ('ℓ = ' + FS.EQ["ell"], "ℓ = slant height")],
       [("體積 = {1/3}a²h", None),
        ("總表面面積 = a² + 2aℓ", None),
-       ('ℓ = ' + FS.EQ["ell"], "ℓ = 斜高")], hz=True),
+       ('ℓ = ' + FS.EQ["ell"], "ℓ = 斜高")], solo=True),
     # ===== P3 · REGULAR TETRAHEDRON (one full page) =====
     C(6, "regular tetrahedron", "正四面體",
       [('base area = ' + FS.EQ["base_area"], None),
@@ -103,11 +103,12 @@ CARDS = [
 FAMILIES = [
     ("PRISM · CYLINDER", "柱體"),
     ("PYRAMID · CONE", "錐體"),
+    ("SQUARE PYRAMID", "正四角錐體"),
     ("REGULAR TETRAHEDRON", "正四面體"),
     ("SPHERE · HEMISPHERE", "球體"),
     ("FRUSTUM · SIMILAR SOLIDS", "平截頭體・相似立體"),
 ]
-PAGE_COUNTS = [2, 3, 1, 2, 2]
+PAGE_COUNTS = [2, 2, 1, 1, 2, 2]
 NPAGES = len(FAMILIES)
 assert len(CARDS) == sum(PAGE_COUNTS) == 10
 
@@ -260,22 +261,23 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
 .grid.hzgrid { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
 .grid.one { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 
-.card.hz { display: flex; flex-direction: row; align-items: center; gap: 5mm; padding: 3.4mm 4.6mm; }
+.card.hz { display: flex; flex-direction: row; align-items: center; gap: 5.5mm; padding: 4mm 5mm; }
 .card.hz .fig { flex: 0 0 42%; margin: 0; align-self: stretch; min-height: 0; }
-.card.hz.narrow .fig { flex: 0 0 33%; }
-.card.hz .hcol { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6mm; }
-.card.hz .chead { padding-bottom: 2.6mm; }
-.card.hz .rmain { font-size: 17pt; line-height: 1.5; }
+.card.hz.narrow .fig { flex: 0 0 32%; }
+.card.hz .hcol { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8.5mm; }
+.card.hz .chead { padding-bottom: 3mm; }
+.card.hz .rmain { font-size: 17pt; line-height: 1.62; }
 
-.card.solo { padding: 5mm 6mm 5.5mm; }
-.card.solo .chead { gap: 3.2mm; padding-bottom: 3mm; }
+.card.solo { padding: 5.5mm 6mm 6mm; }
+.card.solo .chead { gap: 3.2mm; padding-bottom: 3.4mm; }
 .card.solo .num { font-size: 32pt; min-width: 12mm; }
 .card.solo .kw.enkw, .card.solo .kw.zhkw { font-size: 25pt; }
 .card.solo .kw.zhkw { letter-spacing: .08em; }
-.card.solo .fig { margin: 1.5mm 0; }
+.card.solo .fig { margin: 2mm 0; }
 .card.solo .fig .lbl, .card.solo .fig .dimlbl { font-size: 13.5px; }
-.card.solo .reasons { gap: 3.6mm; }
-.card.solo .rmain { font-size: 19pt; line-height: 1.45; }
+.card.solo .reasons { gap: 5mm; }
+.card.solo .rmain { font-size: 19pt; line-height: 1.55; }
+.card.solo .legend { right: 6mm; bottom: 4mm; }
 
 .card { position: relative; background: #FFFFFF; border: 1px solid #DDD6C8;
   padding: 3.4mm 4mm 3.2mm; display: flex; flex-direction: column; overflow: hidden;
@@ -297,14 +299,14 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
 .fig svg { width: 100%; height: 100%; display: block; }
 .fcap { text-align: center; font-size: 9pt; font-weight: 600; color: #5E584F; line-height: 1.25; margin: .9mm 0 0; }
 
-.reasons { list-style: none; display: flex; flex-direction: column; gap: 2.6mm; }
-.reasons li { border-left: 2.5px solid #66101F; padding-left: 2.8mm; }
-.rmain { display: inline; font-size: 17pt; font-weight: 400; color: #1C1A17; line-height: 1.45; }
+.reasons { list-style: none; display: flex; flex-direction: column; gap: 4.2mm; }
+.reasons li { border-left: 2.5px solid #66101F; padding-left: 3.4mm; }
+.rmain { display: inline; font-size: 17pt; font-weight: 400; color: #1C1A17; line-height: 1.55; }
 .sym { font-family: "Cambria Math", "Cambria", "Times New Roman", serif; font-weight: 400; }
 .rmain i, .legend i, .fcap i { font-family: "Cambria", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.06em; }
 
 /* small hints: bottom-right corner of the card, e.g. A = base area */
-.legend { position: absolute; right: 4.6mm; bottom: 2.4mm; text-align: right;
+.legend { position: absolute; right: 5mm; bottom: 3mm; text-align: right;
   font-size: 11pt; font-weight: 400; color: #5E584F; line-height: 1.45; }
 .legend span { display: block; white-space: nowrap; }
 
@@ -383,12 +385,15 @@ def card_solo_html(card, lang, idx):
     d = card[lang]
     li = "".join(f'<li><span class="rmain">{render(main)}</span></li>' for main, _ in d["reasons"])
     cls = "enkw" if lang == "en" else "zhkw"
-    return f'''<section class="card solo">
+    leg = legend_html(card, lang)
+    extra = " hasleg" if leg else ""
+    return f'''<section class="card solo{extra}">
   <div class="chead"><div class="num">{idx:02d}</div><div class="vr"></div>
     <div class="kw {cls}">{d["kw"]}</div>
   </div>
   <div class="fig">{card["fig"]}</div>
   <ul class="reasons">{li}</ul>
+  {leg}
 </section>'''
 
 
@@ -453,9 +458,9 @@ def build_viewer():
                'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     links = (
         f'<a class="dl" href="data:application/pdf;base64,{pdfs["en"][1]}" download="{pdfs["en"][0]}" '
-        f'data-file="{pdfs["en"][0]}" aria-label="Download English PDF (5 pages A4)">{dl_icon}English PDF</a>'
+        f'data-file="{pdfs["en"][0]}" aria-label="Download English PDF (6 pages A4)">{dl_icon}English PDF</a>'
         f'<a class="dl" href="data:application/pdf;base64,{pdfs["zh"][1]}" download="{pdfs["zh"][0]}" '
-        f'data-file="{pdfs["zh"][0]}" aria-label="下載中文 PDF（5 頁 A4）">{dl_icon}中文 PDF</a>'
+        f'data-file="{pdfs["zh"][0]}" aria-label="下載中文 PDF（6 頁 A4）">{dl_icon}中文 PDF</a>'
     )
     css = css_for("") + """
 /* ---------- screen viewer ---------- */
@@ -505,16 +510,16 @@ body[data-lang="zh"] .topbar .t .tzh { display: inline; }
   .tblock .pg { font-size: 15pt; padding-bottom: 0; }
   .grid { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 6px; }
   .grid.hzgrid, .grid.one { display: flex; flex-direction: column; }
-  .card.hz { flex-direction: column; align-items: stretch; gap: 0; }
+  .card.hz { flex-direction: column; align-items: stretch; gap: 0; padding: 15px 15px 14px; }
   .card.hz .hcol { display: contents; }
   .card.hz .chead { order: 1; }
   .card.hz .fig, .card.hz.narrow .fig { order: 2; flex: none; margin: 8px 0 4px; }
   .card.hz .reasons { order: 3; margin-top: 2px; }
-  .card.hz .rmain { font-size: 13pt; line-height: 1.4; }
+  .card.hz .rmain { font-size: 13pt; line-height: 1.45; }
   .card.hz.narrow .rmain { font-size: 12.3pt; }
-  .card { padding: 14px 14px 13px; box-shadow: 0 6px 16px -12px rgba(28, 26, 23, .30); }
-  .card.hasleg { padding-bottom: 60px; }
-  .legend { right: 14px; bottom: 11px; font-size: 10.2pt; }
+  .card { padding: 15px 15px 14px; box-shadow: 0 6px 16px -12px rgba(28, 26, 23, .30); }
+  .card.hasleg { padding-bottom: 64px; }
+  .legend { right: 15px; bottom: 12px; font-size: 10.2pt; }
   .chead { gap: 10px; padding-bottom: 9px; }
   .num { font-size: 20pt; min-width: 28px; }
   .kw.enkw { font-size: 15pt; }
@@ -522,18 +527,19 @@ body[data-lang="zh"] .topbar .t .tzh { display: inline; }
   .fig { flex: none; height: auto; margin: 8px 0 4px; }
   .fig svg { width: 100%; height: auto; max-height: none; }
   .fcap { font-size: 9.6pt; margin: 2px 0 10px; }
-  .reasons { gap: 9px; }
-  .reasons li { padding-left: 10px; }
-  .rmain { font-size: 13pt; line-height: 1.4; }
-  .card.solo { padding: 14px 14px 13px; }
+  .reasons { gap: 11px; }
+  .reasons li { padding-left: 11px; }
+  .rmain { font-size: 13pt; line-height: 1.45; }
+  .card.solo { padding: 15px 15px 14px; }
+  .card.solo .legend { right: 15px; bottom: 12px; }
   .card.solo .chead { gap: 10px; padding-bottom: 9px; }
   .card.solo .num { font-size: 26pt; min-width: 34px; }
   .card.solo .kw.enkw, .card.solo .kw.zhkw { font-size: 19pt; }
   .card.solo .fig { margin: 8px 0 4px; }
   .card.solo .fig svg { width: 100%; height: auto; max-height: none; }
   .card.solo .fig .lbl, .card.solo .fig .dimlbl { font-size: 18px; }
-  .card.solo .reasons { gap: 9px; }
-  .card.solo .rmain { font-size: 15pt; line-height: 1.4; }
+  .card.solo .reasons { gap: 11px; }
+  .card.solo .rmain { font-size: 15pt; line-height: 1.45; }
   .pfoot { margin: 0; padding: 12px 14px 22px; border-top: 0; }
   .pfoot img { height: 26px; }
 }
