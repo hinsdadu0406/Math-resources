@@ -16,6 +16,7 @@ os.makedirs(BUILD, exist_ok=True)
 
 sys.path.insert(0, HERE)
 import figures as FG
+import formula_svg as FS
 
 FIG = {i + 1: fn() for i, fn in enumerate(FG.FIGS)}
 
@@ -57,20 +58,20 @@ CARDS = [
     C(5, "square pyramid", "正四角錐體",
       [("volume = {1/3}a²h", None),
        ("total surface area = a² + 2aℓ", None),
-       ('ℓ = <math displaystyle="true"><msqrt><msup><mi mathvariant="normal">h</mi><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mi mathvariant="normal">a</mi><mn>2</mn></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math>', "ℓ = slant height")],
+       ('ℓ = ' + FS.EQ["ell"], "ℓ = slant height")],
       [("體積 = {1/3}a²h", None),
        ("總表面面積 = a² + 2aℓ", None),
-       ('ℓ = <math displaystyle="true"><msqrt><msup><mi mathvariant="normal">h</mi><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mi mathvariant="normal">a</mi><mn>2</mn></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math>', "ℓ = 斜高")], hz=True),
+       ('ℓ = ' + FS.EQ["ell"], "ℓ = 斜高")], hz=True),
     # ===== P3 · REGULAR TETRAHEDRON (one full page) =====
     C(6, "regular tetrahedron", "正四面體",
-      [('base area = <math displaystyle="true"><mfrac><msqrt><mn>3</mn></msqrt><mn>4</mn></mfrac><mspace width="0.16em"/><msup><mi mathvariant="normal">a</mi><mn>2</mn></msup></math>', None),
-       ('height = <math displaystyle="true"><msqrt><mfrac><mn>2</mn><mn>3</mn></mfrac></msqrt><mspace width="0.18em"/><mi mathvariant="normal">a</mi></math>', None),
-       ('total surface area = <math displaystyle="true"><msqrt><mn>3</mn></msqrt><mspace width="0.2em"/><msup><mi mathvariant="normal">a</mi><mn>2</mn></msup></math>', None),
-       ('volume = <math displaystyle="true"><mfrac><msqrt><mn>2</mn></msqrt><mn>12</mn></mfrac><mspace width="0.16em"/><msup><mi mathvariant="normal">a</mi><mn>3</mn></msup></math>', None)],
-      [('底面積 = <math displaystyle="true"><mfrac><msqrt><mn>3</mn></msqrt><mn>4</mn></mfrac><mspace width="0.16em"/><msup><mi mathvariant="normal">a</mi><mn>2</mn></msup></math>', None),
-       ('高 = <math displaystyle="true"><msqrt><mfrac><mn>2</mn><mn>3</mn></mfrac></msqrt><mspace width="0.18em"/><mi mathvariant="normal">a</mi></math>', None),
-       ('總表面面積 = <math displaystyle="true"><msqrt><mn>3</mn></msqrt><mspace width="0.2em"/><msup><mi mathvariant="normal">a</mi><mn>2</mn></msup></math>', None),
-       ('體積 = <math displaystyle="true"><mfrac><msqrt><mn>2</mn></msqrt><mn>12</mn></mfrac><mspace width="0.16em"/><msup><mi mathvariant="normal">a</mi><mn>3</mn></msup></math>', None)], solo=True),
+      [('base area = ' + FS.EQ["base_area"], None),
+       ('height = ' + FS.EQ["height"], None),
+       ('total surface area = ' + FS.EQ["tsa"], None),
+       ('volume = ' + FS.EQ["volume"], None)],
+      [('底面積 = ' + FS.EQ["base_area"], None),
+       ('高 = ' + FS.EQ["height"], None),
+       ('總表面面積 = ' + FS.EQ["tsa"], None),
+       ('體積 = ' + FS.EQ["volume"], None)], solo=True),
     # ===== P4 · SPHERE · HEMISPHERE =====
     C(7, "sphere", "球體",
       [("total surface area = 4πr²", None),
@@ -191,7 +192,7 @@ def syms(s):
     return _SYM.sub(r'<span class="sym">\1</span>', s)
 
 
-_MATH = re.compile(r"<math\b[^>]*>.*?</math>", re.S)
+_MATH = re.compile(r"<(math|svg)\b[^>]*>.*?</\1>", re.S)
 
 
 def render(s):
@@ -310,20 +311,15 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
 /* stacked fraction: full-size numerals (1em), bar on the math axis */
 .frac { display: inline-flex; flex-direction: column; vertical-align: middle; line-height: 1.0;
   font-size: 1em; margin: 0 .18em; text-align: center; }
-.frac > span:first-child { border-bottom: 1.4px solid currentColor; padding: 0 .17em .07em; }
+.frac > span:first-child { border-bottom: .065em solid currentColor; padding: 0 .17em .07em; }
 .frac > span:last-child { padding: .07em .17em 0; }
 /* tall parentheses around a stacked fraction: (a/2)^2, (l1/l2)^2 */
 .bp { font-size: 1.5em; font-weight: 400; line-height: 0; vertical-align: -.07em; }
 
 .rmain sub { font-size: .66em; vertical-align: -.22em; line-height: 0; }
 
-/* native MathML: real radical with integrated vinculum, stretchy fences.
-   Cambria Math supplies radicals/fences/fraction bars; digits stay Segoe UI,
-   variables stay Cambria bold italic (mathvariant normal + CSS italic). */
-math { font-family: "Cambria Math", "Cambria", serif; font-size: 1em; }
-math mi { font-family: "Cambria", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.06em; }
-math mn { font-family: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif; font-weight: 400; }
-math mo { font-family: "Cambria Math", "Cambria", serif; }
+/* vector radical formulas (see formula_svg.py): inline SVG sized in em */
+.rmain svg.eq { display: inline-block; overflow: visible; }
 
 /* solid figures */
 .sol { fill: none; stroke: #1C1A17; stroke-width: 2.3; stroke-linejoin: round; stroke-linecap: round; }
