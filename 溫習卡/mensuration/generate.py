@@ -196,9 +196,31 @@ def syms(s):
 _MATH = re.compile(r"<(math|svg)\b[^>]*>.*?</\1>", re.S)
 
 
-def render(s):
-    """Normal HTML formulas go through frac/fmath/syms; <math>…</math> blocks are
-    native MathML (real radicals, stretchy fences) and are left untouched."""
+def _first_eq(t):
+    """Index of the first visible '=' (outside tags and §n§ placeholders)."""
+    i, n = 0, len(t)
+    while i < n:
+        ch = t[i]
+        if ch == "<":
+            j = t.find(">", i)
+            if j < 0:
+                return -1
+            i = j + 1
+            continue
+        if ch == "§":
+            j = t.find("§", i + 1)
+            i = (j if j > 0 else n) + 1
+            continue
+        if ch == "=":
+            return i
+        i += 1
+    return -1
+
+
+def render(s, paint=False):
+    """Normal HTML formulas go through frac/fmath/syms; <svg>/<math> blocks are
+    kept untouched.  With paint=True the part from the first '=' onwards (the
+    actual mathematics) is wrapped in .mred so it reads as the accent colour."""
     if not s:
         return ""
     store = []
@@ -209,6 +231,10 @@ def render(s):
 
     t = _MATH.sub(keep, s)
     t = syms(fmath(rad(frac(t))))
+    if paint:
+        k = _first_eq(t)
+        if k >= 0:
+            t = t[:k] + '<span class="mred">' + t[k:] + '</span>'
     for i, m in enumerate(store):
         t = t.replace("§%d§" % i, m)
     return t
@@ -319,6 +345,8 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
 .bp { font-size: 1.5em; font-weight: 400; line-height: 0; vertical-align: -.07em; }
 
 .rmain sub { font-size: .66em; vertical-align: -.22em; line-height: 0; }
+/* accent: the mathematics after "=" in a brighter wine (brand wine lifted for legibility) */
+.mred { color: #A61E32; }
 
 /* vector radical formulas (see formula_svg.py): inline SVG sized in em */
 .rmain svg.eq { display: inline-block; overflow: visible; }
@@ -352,7 +380,7 @@ def legend_html(card, lang):
 
 def card_html(card, lang, idx):
     d = card[lang]
-    li = "".join(f'<li><span class="rmain">{render(main)}</span></li>' for main, _ in d["reasons"])
+    li = "".join(f'<li><span class="rmain">{render(main, paint=True)}</span></li>' for main, _ in d["reasons"])
     cap = card.get("cap_" + lang)
     cap_html = f'<div class="fcap">{render(cap)}</div>' if cap else ""
     kw = d["kw"]
@@ -383,7 +411,7 @@ def card_html(card, lang, idx):
 
 def card_solo_html(card, lang, idx):
     d = card[lang]
-    li = "".join(f'<li><span class="rmain">{render(main)}</span></li>' for main, _ in d["reasons"])
+    li = "".join(f'<li><span class="rmain">{render(main, paint=True)}</span></li>' for main, _ in d["reasons"])
     cls = "enkw" if lang == "en" else "zhkw"
     leg = legend_html(card, lang)
     extra = " hasleg" if leg else ""
