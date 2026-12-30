@@ -195,10 +195,11 @@ def fig_two_lines():
     for u in (b1, b1p):
         b += line((O[0] - u[0] * 94, O[1] - u[1] * 94), (O[0] + u[0] * 94, O[1] + u[1] * 94), "loc")
     # equal-angle arcs and right angle between bisectors
+    # equal-angle ticks on one acute angle (right) and one obtuse angle (top)
     b += arc_ticks(O, a1, -7, 30)
     b += arc_ticks(O, -7, a2, 30)
-    b += arc_ticks(O, 148, 173, 30)
-    b += arc_ticks(O, 173, 198, 30)
+    b += arc_ticks(O, 198, 263, 30)
+    b += arc_ticks(O, 263, 328, 30)
     b += right_angle(O, (O[0] + b1[0] * 20, O[1] + b1[1] * 20), (O[0] + b1p[0] * 20, O[1] + b1p[1] * 20), 9)
     b += dot(O, 2.6)
     P = (O[0] + b1[0] * 62, O[1] + b1[1] * 62)
@@ -224,6 +225,17 @@ def fig_angle_bisector():
     b += arc_ticks(B, aA, -5, 36)
     b += arc_ticks(B, -5, aC, 36)
     P = (B[0] + ub[0] * 86, B[1] + ub[1] * 86)
+    # perpendicular distances from P to BA and BC (feet D, E) — the equal distances
+    tA = (P[0] - B[0]) * uA[0] + (P[1] - B[1]) * uA[1]
+    tC = (P[0] - B[0]) * uC[0] + (P[1] - B[1]) * uC[1]
+    D = (B[0] + uA[0] * tA, B[1] + uA[1] * tA)
+    E = (B[0] + uC[0] * tC, B[1] + uC[1] * tC)
+    b += line(P, D, "aux") + line(P, E, "aux")
+    b += right_angle(D, B, P, 8) + right_angle(E, B, P, 8)
+    b += tick(P, D, 0.5, 4.2) + tick(P, E, 0.5, 4.2)
+    b += dot(D, 2.2) + dot(E, 2.2)
+    b += txt(D[0] - 8, D[1] - 5, "D", "lbl", "end")
+    b += txt(E[0] + 9, E[1] + 23, "E", "lbl")
     b += dot(P, 3.0, "lpt")
     b += txt(P[0] + 4, P[1] - 9, "P", "dimlbl")
     b += dot(B, 2.6)
@@ -285,6 +297,7 @@ def fig_perp_eq():
     b += txt(A[0] - 16, A[1] + 8, "A", "lbl")
     b += txt(B[0] + 8, B[1] - 2, "B", "lbl")
     b += txt(P[0] - 6, P[1] + 24, "P(x, y)", "dimlbl", "end")
+    b += txt(M[0] - 9, M[1] - 4, "M", "lbl", "end")
     return svg(b, "28 24 294 174")
 
 
