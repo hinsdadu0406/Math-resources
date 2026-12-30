@@ -20,8 +20,8 @@ import figures as FG
 FIG = {i + 1: fn() for i, fn in enumerate(FG.FIGS)}
 
 # ---------- content ----------
-def C(n, kw_en, kw_zh, r_en, r_zh, hz=False, solo=False):
-    return dict(n=n, fig=FIG[n], hz=hz, solo=solo,
+def C(n, kw_en, kw_zh, r_en, r_zh, hz=False, solo=False, narrow=False):
+    return dict(n=n, fig=FIG[n], hz=hz, solo=solo, narrow=narrow,
                 en=dict(kw=kw_en, reasons=r_en),
                 zh=dict(kw=kw_zh, reasons=r_zh))
 
@@ -46,14 +46,14 @@ CARDS = [
       [("volume = {1/3}Ah", "A = base area"),
        ("total surface area = A + lateral area", None)],
       [("體積 = {1/3}Ah", "A = 底面積"),
-       ("總表面面積 = A + 側面面積總和", None)]),
+       ("總表面面積 = A + 側面面積總和", None)], hz=True),
     C(4, "cone", "圓錐體",
       [("curved surface area = πrℓ", None),
        ("total surface area = πr² + πrℓ", None),
        ("volume = {1/3}πr²h", None)],
       [("曲面面積 = πrℓ", None),
        ("總表面面積 = πr² + πrℓ", None),
-       ("體積 = {1/3}πr²h", None)]),
+       ("體積 = {1/3}πr²h", None)], hz=True),
     C(5, "square pyramid", "正四角錐體",
       [("volume = {1/3}a²h", None),
        ("total surface area = a² + 2aℓ", None),
@@ -91,7 +91,7 @@ CARDS = [
        ("volume = {1/3}πh(r² + rR + R²)", None)],
       [("曲面面積 = π(r + R)ℓ", None),
        ("總表面面積 = π(r + R)ℓ + πr² + πR²", None),
-       ("體積 = {1/3}πh(r² + rR + R²)", None)], hz=True),
+       ("體積 = {1/3}πh(r² + rR + R²)", None)], hz=True, narrow=True),
     C(10, "similar solids", "相似立體",
       [("A<sub>1</sub>/A<sub>2</sub> = (ℓ<sub>1</sub>/ℓ<sub>2</sub>)²", "A = total surface area"),
        ("V<sub>1</sub>/V<sub>2</sub> = (ℓ<sub>1</sub>/ℓ<sub>2</sub>)³", "V = volume")],
@@ -202,57 +202,55 @@ h1.zh { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMi
 .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr; gap: 4.4mm; }
 .grid.hzgrid { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
-.grid.g3 > .card:nth-child(3) { grid-column: 1 / -1; }
-.grid.g3 > .card:not(.hz) .fig svg { max-height: 64mm; }
 .grid.one { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 
 .card.hz { display: flex; flex-direction: row; align-items: center; gap: 5mm; padding: 3.4mm 4.6mm; }
-.card.hz .fig { flex: 0 0 42%; margin: 0; align-self: stretch; }
-.card.hz .fig svg { max-height: 76mm; }
-.card.hz .hcol { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7.5mm; }
+.card.hz .fig { flex: 0 0 42%; margin: 0; align-self: stretch; min-height: 0; }
+.card.hz.narrow .fig { flex: 0 0 33%; }
+.card.hz .hcol { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6mm; }
 .card.hz .chead { padding-bottom: 2.6mm; }
-.card.hz .rmain { font-size: 14.5pt; line-height: 1.62; }
-.card.hz .rform { margin-top: 1.8mm; line-height: 1.5; font-size: 10.8pt; }
+.card.hz .rmain { font-size: 17pt; line-height: 1.5; }
 
 .card.solo { padding: 5mm 6mm 5.5mm; }
 .card.solo .chead { gap: 3.2mm; padding-bottom: 3mm; }
-.card.solo .num { font-size: 30pt; min-width: 11.5mm; }
-.card.solo .kw.enkw, .card.solo .kw.zhkw { font-size: 24pt; }
+.card.solo .num { font-size: 32pt; min-width: 12mm; }
+.card.solo .kw.enkw, .card.solo .kw.zhkw { font-size: 25pt; }
 .card.solo .kw.zhkw { letter-spacing: .08em; }
 .card.solo .fig { margin: 1.5mm 0; }
-.card.solo .fig svg { max-height: 146mm; }
 .card.solo .fig .lbl, .card.solo .fig .dimlbl { font-size: 13.5px; }
-.card.solo .reasons { gap: 3.4mm; }
-.card.solo .rmain { font-size: 16pt; line-height: 1.4; }
-.card.solo .rform { font-size: 11.5pt; }
+.card.solo .reasons { gap: 3.6mm; }
+.card.solo .rmain { font-size: 19pt; line-height: 1.45; }
 
-.card { background: #FFFFFF; border: 1px solid #DDD6C8;
+.card { position: relative; background: #FFFFFF; border: 1px solid #DDD6C8;
   padding: 3.4mm 4mm 3.2mm; display: flex; flex-direction: column; overflow: hidden;
   box-shadow: 0 8px 20px -14px rgba(28, 26, 23, .35); }
 
 .chead { display: flex; align-items: center; gap: 2.6mm; padding-bottom: 2.1mm; border-bottom: 1px solid #DDD6C8; }
-.num { flex: 0 0 auto; font-family: "League Gothic", "Arial Narrow", Impact, sans-serif; font-size: 20pt; color: #66101F;
-  letter-spacing: .03em; line-height: .9; min-width: 6.4mm; }
+.num { flex: 0 0 auto; font-family: "League Gothic", "Arial Narrow", Impact, sans-serif; font-size: 21pt; color: #66101F;
+  letter-spacing: .03em; line-height: .9; min-width: 6.8mm; }
 .vr { width: 1px; align-self: stretch; background: #DDD6C8; }
 .kw { color: #1C1A17; line-height: 1.16; }
-.kw.enkw { font-family: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif; font-weight: 900; font-size: 16pt; letter-spacing: 0; line-height: 1.16; }
-.kw.zhkw { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 900; font-size: 16.5pt; letter-spacing: .06em; line-height: 1.24; }
+.kw.enkw { font-family: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif; font-weight: 900; font-size: 18.5pt; letter-spacing: 0; line-height: 1.16; }
+.kw.zhkw { font-family: "Noto Serif TC Display", "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 900; font-size: 18.5pt; letter-spacing: .06em; line-height: 1.24; }
 .tag { margin-left: auto; flex: 0 0 auto; align-self: center; font-family: "Segoe UI", Arial, sans-serif;
   font-size: 8pt; font-weight: 700; letter-spacing: .06em; color: #66101F; background: #FAF2DA;
   border: 1px solid #E3BF53; padding: .7mm 1.7mm; line-height: 1; white-space: nowrap; }
 
 .fig { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   margin: 1mm 0 1.2mm; }
-.fig svg { width: 100%; height: auto; max-height: 62mm; display: block; }
+.fig svg { width: 100%; height: 100%; display: block; }
 .fcap { text-align: center; font-size: 9pt; font-weight: 600; color: #5E584F; line-height: 1.25; margin: .9mm 0 0; }
 
-.reasons { list-style: none; display: flex; flex-direction: column; gap: 2.4mm; }
+.reasons { list-style: none; display: flex; flex-direction: column; gap: 2.6mm; }
 .reasons li { border-left: 2.5px solid #66101F; padding-left: 2.8mm; }
-.rmain { display: inline; font-size: 14pt; font-weight: 400; color: #1C1A17; line-height: 1.38;
-  text-decoration: underline; text-decoration-color: #E3BF53; text-decoration-thickness: .16em; text-underline-offset: .12em; }
-.rform { display: block; font-size: 10.6pt; font-weight: 400; color: #1C1A17; line-height: 1.4; margin-top: .6mm; }
+.rmain { display: inline; font-size: 17pt; font-weight: 400; color: #1C1A17; line-height: 1.45; }
 .sym { font-family: "Cambria Math", "Cambria", "Times New Roman", serif; font-weight: 400; }
-.rmain i, .rform i, .fcap i { font-family: "Cambria", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.06em; }
+.rmain i, .legend i, .fcap i { font-family: "Cambria", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.06em; }
+
+/* small hints: bottom-right corner of the card, e.g. A = base area */
+.legend { position: absolute; right: 4.6mm; bottom: 2.4mm; text-align: right;
+  font-size: 11pt; font-weight: 400; color: #5E584F; line-height: 1.45; }
+.legend span { display: block; white-space: nowrap; }
 
 /* stacked fraction: bar on the math axis (vertical-align: middle) */
 .frac { display: inline-flex; flex-direction: column; vertical-align: middle; line-height: 1.0;
@@ -280,19 +278,25 @@ def css_for(prefix):
     return CSS.replace("__FD__", prefix + "fonts")
 
 
+def legend_html(card, lang):
+    hints = [ex for _, ex in card[lang]["reasons"] if ex]
+    if not hints:
+        return ""
+    return '<div class="legend">' + "".join(f"<span>{render(h)}</span>" for h in hints) + "</div>"
+
+
 def card_html(card, lang, idx):
     d = card[lang]
-    li = ""
-    for main, extra in d["reasons"]:
-        ex = f'<span class="rform">{render(extra)}</span>' if extra else ""
-        li += f'<li><span class="rmain">{render(main)}</span>{ex}</li>'
+    li = "".join(f'<li><span class="rmain">{render(main)}</span></li>' for main, _ in d["reasons"])
     cap = card.get("cap_" + lang)
     cap_html = f'<div class="fcap">{render(cap)}</div>' if cap else ""
     kw = d["kw"]
     cls = "enkw" if lang == "en" else "zhkw"
     tag_html = f'<span class="tag">{card["tag"].replace("<", "&lt;")}</span>' if card.get("tag") else ""
+    leg = legend_html(card, lang)
+    extra = (" narrow" if card.get("narrow") else "") + (" hasleg" if leg else "")
     if card.get("hz"):
-        return f'''<section class="card hz">
+        return f'''<section class="card hz{extra}">
   <div class="fig">{card["fig"]}{cap_html}</div>
   <div class="hcol">
     <div class="chead"><div class="num">{idx:02d}</div><div class="vr"></div>
@@ -300,22 +304,21 @@ def card_html(card, lang, idx):
     </div>
     <ul class="reasons">{li}</ul>
   </div>
+  {leg}
 </section>'''
-    return f'''<section class="card">
+    return f'''<section class="card{extra}">
   <div class="chead"><div class="num">{idx:02d}</div><div class="vr"></div>
     <div class="kw {cls}">{kw}</div>{tag_html}
   </div>
   <div class="fig">{card["fig"]}{cap_html}</div>
   <ul class="reasons">{li}</ul>
+  {leg}
 </section>'''
 
 
 def card_solo_html(card, lang, idx):
     d = card[lang]
-    li = ""
-    for main, extra in d["reasons"]:
-        ex = f'<span class="rform">{render(extra)}</span>' if extra else ""
-        li += f'<li><span class="rmain">{render(main)}</span>{ex}</li>'
+    li = "".join(f'<li><span class="rmain">{render(main)}</span></li>' for main, _ in d["reasons"])
     cls = "enkw" if lang == "en" else "zhkw"
     return f'''<section class="card solo">
   <div class="chead"><div class="num">{idx:02d}</div><div class="vr"></div>
@@ -356,14 +359,7 @@ def pages_html(lang, asset_prefix="../"):
             body += card_solo_html(c, lang, idx) if c.get("solo") else card_html(c, lang, idx)
         head = head_html(lang, p + 1).replace("__A__", asset_prefix + "assets/")
         foot = foot_html(lang, p + 1).replace("__A__", asset_prefix + "assets/")
-        if len(cards) == 1:
-            grid_cls = "grid one"
-        elif all(c.get("hz") for c in cards):
-            grid_cls = "grid hzgrid"
-        elif len(cards) == 3 and cards[-1].get("hz"):
-            grid_cls = "grid g3"
-        else:
-            grid_cls = "grid"
+        grid_cls = "grid one" if len(cards) == 1 else "grid hzgrid"
         chunks.append(f'<div class="page">{head}<div class="{grid_cls}">{body}</div>{foot}</div>')
         start += cnt
     return "\n".join(chunks)
@@ -449,33 +445,31 @@ body[data-lang="zh"] .topbar .t .tzh { display: inline; }
   .card.hz { flex-direction: column; align-items: stretch; gap: 0; }
   .card.hz .hcol { display: contents; }
   .card.hz .chead { order: 1; }
-  .card.hz .fig { order: 2; flex: none; margin: 8px 0 4px; }
+  .card.hz .fig, .card.hz.narrow .fig { order: 2; flex: none; margin: 8px 0 4px; }
   .card.hz .reasons { order: 3; margin-top: 2px; }
-  .card.hz .fig svg, .grid.g3 > .card:not(.hz) .fig svg { max-height: none; }
-  .card.hz .rmain { font-size: 13pt; line-height: 1.38; }
-  .card.hz .rform { margin-top: .45mm; line-height: 1.35; font-size: 10.6pt; }
+  .card.hz .rmain { font-size: 13pt; line-height: 1.4; }
   .card { padding: 14px 14px 13px; box-shadow: 0 6px 16px -12px rgba(28, 26, 23, .30); }
+  .card.hasleg { padding-bottom: 60px; }
+  .legend { right: 14px; bottom: 11px; font-size: 10.2pt; }
   .chead { gap: 10px; padding-bottom: 9px; }
-  .num { font-size: 19pt; min-width: 26px; }
-  .kw.enkw { font-size: 14pt; }
-  .kw.zhkw { font-size: 14.5pt; }
+  .num { font-size: 20pt; min-width: 28px; }
+  .kw.enkw { font-size: 15pt; }
+  .kw.zhkw { font-size: 15.5pt; }
   .fig { flex: none; height: auto; margin: 8px 0 4px; }
   .fig svg { width: 100%; height: auto; max-height: none; }
   .fcap { font-size: 9.6pt; margin: 2px 0 10px; }
   .reasons { gap: 9px; }
   .reasons li { padding-left: 10px; }
-  .rmain { font-size: 13pt; line-height: 1.36; }
-  .rform { font-size: 10.6pt; }
+  .rmain { font-size: 13pt; line-height: 1.4; }
   .card.solo { padding: 14px 14px 13px; }
   .card.solo .chead { gap: 10px; padding-bottom: 9px; }
-  .card.solo .num { font-size: 23pt; min-width: 30px; }
-  .card.solo .kw.enkw, .card.solo .kw.zhkw { font-size: 18pt; }
+  .card.solo .num { font-size: 26pt; min-width: 34px; }
+  .card.solo .kw.enkw, .card.solo .kw.zhkw { font-size: 19pt; }
   .card.solo .fig { margin: 8px 0 4px; }
   .card.solo .fig svg { width: 100%; height: auto; max-height: none; }
   .card.solo .fig .lbl, .card.solo .fig .dimlbl { font-size: 18px; }
   .card.solo .reasons { gap: 9px; }
-  .card.solo .rmain { font-size: 14pt; line-height: 1.38; }
-  .card.solo .rform { font-size: 11pt; }
+  .card.solo .rmain { font-size: 15pt; line-height: 1.4; }
   .pfoot { margin: 0; padding: 12px 14px 22px; border-top: 0; }
   .pfoot img { height: 26px; }
 }
